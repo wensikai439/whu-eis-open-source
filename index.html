@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WHU · EIS 开源共创 — 武汉大学电子信息学院课程资料站</title>
-  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg?v=3" />
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg?v=4" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=3" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true"></div>
@@ -56,11 +56,12 @@
       <!-- Right Controls -->
       <div class="top-actions">
         <a href="#/contribute" id="contributeNavBtn" class="nav-pill contribute-pill">
-          <span>✨ 成为贡献者</span>
+          <span class="contrib-full">✨ 成为贡献者</span>
+          <span class="contrib-short">✨ 贡献</span>
         </a>
-        <a class="github-pill" href="https://github.com/wensikai439/whu-eis-open-source" target="_blank" rel="noopener">
+        <a class="github-pill" href="https://github.com/wensikai439/whu-eis-open-source" target="_blank" rel="noopener" aria-label="GitHub 仓库">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.92.58.1.79-.25.79-.56v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.7 5.38-5.27 5.67.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
-          <span>GitHub</span>
+          <span class="github-label">GitHub</span>
         </a>
       </div>
     </div>
@@ -77,12 +78,16 @@
           <div class="sidebar-head-left">
             <span class="section-chip chip-pink">学期目录</span>
             <div class="year-picker-wrap">
-              <select id="yearSelect" class="year-select" aria-label="切换培养方案年份" title="切换不同年级培养方案">
-                <option value="2024">2024级</option>
-                <option value="2025">2025级</option>
-                <option value="2026">2026级</option>
-                <option value="2023">2023级</option>
-              </select>
+              <button id="yearBtn" class="year-btn" type="button" aria-haspopup="listbox" aria-expanded="false" title="切换不同年级培养方案">
+                <span id="yearBtnLabel">2024级</span>
+                <svg class="year-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <div id="yearMenu" class="year-menu hidden" role="listbox" aria-label="培养方案年份">
+                <button type="button" class="year-opt" data-year="2024">2024级</button>
+                <button type="button" class="year-opt" data-year="2025">2025级</button>
+                <button type="button" class="year-opt" data-year="2026">2026级</button>
+                <button type="button" class="year-opt" data-year="2023">2023级</button>
+              </div>
             </div>
           </div>
           <button id="closeSidebar" class="icon-mini mobile-only" aria-label="关闭菜单">✕</button>
@@ -144,6 +149,6 @@
 
   <!-- PDF.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
-  <script src="./app.js?v=3"></script>
+  <script src="./app.js?v=6"></script>
 </body>
 </html>

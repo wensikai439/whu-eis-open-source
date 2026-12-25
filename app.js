@@ -157,10 +157,24 @@ async function init() {
   });
 
   bindGlobalEvents();
-  const ySel = document.getElementById("yearSelect");
-  if (ySel) ySel.value = state.activeYear;
+  updateYearPickerUI();
   renderSidebar();
   handleHashRoute();
+}
+
+function updateYearPickerUI() {
+  const lbl = document.getElementById("yearBtnLabel");
+  if (lbl) lbl.textContent = `${state.activeYear}级`;
+  document.querySelectorAll(".year-opt").forEach((opt) => {
+    opt.classList.toggle("active", opt.dataset.year === state.activeYear);
+  });
+}
+
+function closeYearMenu() {
+  const menu = document.getElementById("yearMenu");
+  const btn = document.getElementById("yearBtn");
+  if (menu) menu.classList.add("hidden");
+  if (btn) btn.setAttribute("aria-expanded", "false");
 }
 
 function updateTopNavActive() {
@@ -199,6 +213,7 @@ function handleHashRoute() {
     updateTopNavActive();
     renderSidebar();
     renderHome();
+    window.scrollTo({ top: 0, behavior: "instant" });
     return;
   }
   if (raw === "#/contribute") {
@@ -207,7 +222,7 @@ function handleHashRoute() {
     updateTopNavActive();
     renderSidebar();
     renderContribute();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "instant" });
     return;
   }
   if (raw === "#/guide") {
@@ -216,6 +231,7 @@ function handleHashRoute() {
     updateTopNavActive();
     renderSidebar();
     renderGuide();
+    window.scrollTo({ top: 0, behavior: "instant" });
     return;
   }
   if (raw === "#/large") {
@@ -224,6 +240,7 @@ function handleHashRoute() {
     updateTopNavActive();
     renderSidebar();
     renderLargeFiles();
+    window.scrollTo({ top: 0, behavior: "instant" });
     return;
   }
   if (raw.startsWith("#/course/")) {
@@ -893,6 +910,9 @@ function toggleMirror() {
 function closeMobileSidebar() {
   document.getElementById("sidebar").classList.remove("open");
   document.getElementById("sidebarBackdrop").classList.add("hidden");
+  if (document.getElementById("viewerModal").classList.contains("hidden")) {
+    document.body.style.overflow = "";
+  }
 }
 
 function bindGlobalEvents() {
@@ -911,10 +931,25 @@ function bindGlobalEvents() {
     navigateHash("#/contribute");
   });
 
-  document.getElementById("yearSelect").addEventListener("change", (e) => {
-    state.activeYear = e.target.value;
-    localStorage.setItem("whu_eis_year", state.activeYear);
-    handleHashRoute();
+  const yearBtn = document.getElementById("yearBtn");
+  const yearMenu = document.getElementById("yearMenu");
+  yearBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isHidden = yearMenu.classList.contains("hidden");
+    yearMenu.classList.toggle("hidden", !isHidden);
+    yearBtn.setAttribute("aria-expanded", String(isHidden));
+  });
+  yearMenu.querySelectorAll(".year-opt").forEach((opt) => {
+    opt.addEventListener("click", () => {
+      state.activeYear = opt.dataset.year;
+      localStorage.setItem("whu_eis_year", state.activeYear);
+      updateYearPickerUI();
+      closeYearMenu();
+      handleHashRoute();
+    });
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".year-picker-wrap")) closeYearMenu();
   });
 
   document.getElementById("openGuideBtn").addEventListener("click", () => navigateHash("#/guide"));
@@ -924,6 +959,7 @@ function bindGlobalEvents() {
   document.getElementById("menuToggle").addEventListener("click", () => {
     document.getElementById("sidebar").classList.add("open");
     document.getElementById("sidebarBackdrop").classList.remove("hidden");
+    document.body.style.overflow = "hidden";
   });
   document.getElementById("closeSidebar").addEventListener("click", closeMobileSidebar);
   document.getElementById("sidebarBackdrop").addEventListener("click", closeMobileSidebar);
