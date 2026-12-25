@@ -2,13 +2,11 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFBF6" />
   <title>WHU · EIS 开源共创 — 武汉大学电子信息学院课程资料站</title>
-  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg?v=4" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=6" />
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg?v=7" />
+  <link rel="stylesheet" href="./styles.css?v=7" />
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true"></div>
@@ -17,7 +15,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-group">
-        <button id="menuToggle" class="icon-pill mobile-only" aria-label="打开课程菜单" title="课程目录">
+        <button id="menuToggle" class="icon-pill mobile-only" type="button" aria-label="打开课程菜单" title="课程目录">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
         <a href="#/" id="brandHome" class="brand-pill" title="返回首页">
@@ -90,7 +88,7 @@
               </div>
             </div>
           </div>
-          <button id="closeSidebar" class="icon-mini mobile-only" aria-label="关闭菜单">✕</button>
+          <button id="closeSidebar" class="icon-mini mobile-only" type="button" aria-label="关闭菜单">✕</button>
         </div>
 
         <div id="semesterTabs" class="sem-tabs" role="tablist"></div>
@@ -98,11 +96,11 @@
         <div id="courseNav" class="course-nav"></div>
 
         <div class="sidebar-footer">
-          <button id="openGuideBtn" class="quick-mini-btn btn-butter">
+          <button id="openGuideBtn" type="button" class="quick-mini-btn btn-butter">
             <span>📘</span>
             <span>培养方案</span>
           </button>
-          <button id="openLargeBtn" class="quick-mini-btn btn-lavender">
+          <button id="openLargeBtn" type="button" class="quick-mini-btn btn-lavender">
             <span>📦</span>
             <span>教材大包</span>
           </button>
@@ -124,22 +122,22 @@
         </div>
 
         <div id="pdfControls" class="pdf-controls hidden">
-          <button id="pdfPrev" class="ctrl-btn" title="上一页">◀</button>
+          <button id="pdfPrev" type="button" class="ctrl-btn" title="上一页">◀</button>
           <span class="page-box">
             <input id="pdfPageInput" type="number" min="1" value="1" aria-label="页码" />
             <span>/</span>
             <span id="pdfTotalPages">1</span>
           </span>
-          <button id="pdfNext" class="ctrl-btn" title="下一页">▶</button>
-          <button id="pdfZoomOut" class="ctrl-btn" title="缩小">−</button>
+          <button id="pdfNext" type="button" class="ctrl-btn" title="下一页">▶</button>
+          <button id="pdfZoomOut" type="button" class="ctrl-btn" title="缩小">−</button>
           <span id="pdfZoomLabel" class="zoom-pill">100%</span>
-          <button id="pdfZoomIn" class="ctrl-btn" title="放大">+</button>
-          <button id="pdfModeBtn" class="ctrl-btn mode-btn" title="切换单页或连续滚动浏览">连续页</button>
+          <button id="pdfZoomIn" type="button" class="ctrl-btn" title="放大">+</button>
+          <button id="pdfModeBtn" type="button" class="ctrl-btn mode-btn" title="切换单页或连续滚动浏览">连续页</button>
         </div>
 
         <div class="viewer-actions">
-          <a id="viewerDownloadBtn" class="primary-btn small-btn" href="#" target="_blank" rel="noopener">下载原件</a>
-          <button id="viewerCloseBtn" class="close-btn" aria-label="关闭预览">✕</button>
+          <a id="viewerDownloadBtn" class="primary-btn small-btn" href="#">下载原件</a>
+          <button id="viewerCloseBtn" type="button" class="close-btn" aria-label="关闭预览">✕</button>
         </div>
       </div>
 
@@ -147,8 +145,11 @@
     </div>
   </div>
 
-  <!-- PDF.js CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
-  <script src="./app.js?v=6"></script>
+  <!-- Toast feedback for mobile/desktop actions -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Local Bundled PDF.js (Zero third-party CDN latency in China) -->
+  <script src="./vendor/pdfjs/pdf.min.js?v=7"></script>
+  <script src="./app.js?v=7"></script>
 </body>
 </html>

@@ -40,8 +40,9 @@
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-* {
+*, *::before, *::after {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html, body {
@@ -49,21 +50,59 @@ html, body {
   padding: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: "Plus Jakarta Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
   font-size: 15px;
   line-height: 1.6;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
 }
 
 a {
   color: inherit;
   text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
-button, input {
+button, input, select {
   font-family: inherit;
   color: var(--ink);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, a {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Zero boxy browser-default blue outline on tap/click */
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 92, 138, 0.42);
+}
+
+/* Squishy cute tactile tap feedback across all buttons & pills */
+button:active:not(:disabled),
+.nav-pill:active,
+.github-pill:active,
+.primary-btn:active,
+.secondary-btn:active,
+.act-btn:active,
+.mini-course-chip:active,
+.sem-tab:active,
+.course-btn:active,
+.bucket-pill:active,
+.quick-mini-btn:active,
+.ctrl-btn:active,
+.close-btn:active,
+.year-btn:active {
+  transform: scale(0.95) translateY(1px) !important;
 }
 
 .hidden {
@@ -558,20 +597,20 @@ button, input {
 
 .sem-tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 7px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
 }
 
 .sem-tab {
   border: 2px solid var(--border);
   background: #FFFBF6;
   color: var(--ink-strong);
-  border-radius: 13px;
-  padding: 7px 6px;
-  font-size: 14px;
+  border-radius: 12px;
+  padding: 7px 2px;
+  font-size: 13px;
   font-weight: 800;
   cursor: pointer;
-  transition: transform 0.18s var(--spring), background 0.16s, box-shadow 0.16s;
+  transition: transform 0.16s var(--spring), background 0.14s, box-shadow 0.14s;
 }
 
 .sem-tab:hover {
@@ -588,6 +627,8 @@ button, input {
 
 .course-nav {
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1245,12 +1286,31 @@ button, input {
 .viewer-body {
   flex: 1;
   overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   background: #F4EFFB;
   padding: 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 16px;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 150;
+  background: #221C35;
+  color: #FFFFFF;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: 0 6px 20px rgba(24, 18, 42, 0.28);
+  white-space: nowrap;
 }
 
 .pdf-page-canvas {
@@ -1424,12 +1484,14 @@ button, input {
     left: 0;
     width: min(320px, 86vw);
     padding: 10px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
     z-index: 90;
-    transform: translateX(-110%);
+    will-change: transform;
+    transform: translate3d(-110%, 0, 0);
     transition: transform 0.24s var(--spring);
   }
   .sidebar.open {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
   .sidebar-card {
     height: 100%;

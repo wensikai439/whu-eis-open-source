@@ -1,9 +1,10 @@
 /* =========================================================
-   WHU · EIS Open Courseware Frontend App
-   - Instant client-side search across 5,000+ course files
-   - Inline PDF.js page-by-page reader, Office viewer, Code viewer
-   - Direct / CN Mirror toggle for zero-VPN campus access
-   - Per-course Giscus comments & teacher/course reviews
+   WHU · EIS Open Courseware Frontend App (v7)
+   - Full 4-year (8-semester) WHU-EIS curriculum
+   - Cloudflare Edge /api/file acceleration + HTTP Range PDF streaming
+   - True mobile download via Content-Disposition: attachment
+   - Bundled local PDF.js + auto-fit mobile width
+   - Per-course Giscus course & teacher review sections
    ========================================================= */
 
 const GISCUS_CONFIG = {
@@ -13,21 +14,20 @@ const GISCUS_CONFIG = {
   categoryId: "DIC_kwDOWhZWhs4DOWWq",
 };
 
-const MIRRORS = {
-  cn: {
-    label: "国内加速",
-    raw: (repo, branch, path, sizeMB = 0) =>
-      sizeMB > 0 && sizeMB <= 19.5
-        ? `https://cdn.jsdelivr.net/gh/${repo}@${branch}/${encodePath(path)}`
-        : `https://gh-proxy.com/https://raw.githubusercontent.com/${repo}/${branch}/${encodePath(path)}`,
-    release: (url) => `https://gh-proxy.com/${url}`,
-  },
-  direct: {
-    label: "GitHub 直连",
-    raw: (repo, branch, path) =>
-      `https://raw.githubusercontent.com/${repo}/${branch}/${encodePath(path)}`,
-    release: (url) => url,
-  },
+// Always route downloads & previews through Cloudflare Pages Edge proxy (/api/file)
+// When hosted on pages.dev -> same-origin /api/file; when on github.io -> cross-origin pages.dev/api/file
+const EDGE_PROXY_ORIGIN =
+  location.hostname.endsWith(".pages.dev")
+    ? ""
+    : location.hostname === "127.0.0.1" || location.hostname === "localhost"
+      ? "https://whu-eis-courseware.pages.dev"
+      : "https://whu-eis-courseware.pages.dev";
+
+const CURRICULUM_YEARS = {
+  "2024": { label: "2024级培养方案", ready: true, note: "" },
+  "2025": { label: "2025级培养方案", ready: false, note: "当前暂以 2024 级课程目录展示；若 2025 级培养方案有增删或学期变动，欢迎点击「成为贡献者」提交更新！" },
+  "2026": { label: "2026级培养方案", ready: false, note: "当前暂以 2024 级课程目录展示；欢迎 2026 级同学点击「成为贡献者」补充最新培养方案变动！" },
+  "2023": { label: "2023级培养方案", ready: false, note: "当前暂以 2024 级课程目录展示；若 2023 级培养方案有差异，欢迎点击「成为贡献者」提交补充！" },
 };
 
 function encodePath(p) {
@@ -42,62 +42,47 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
-const CURRICULUM_YEARS = {
-  "2024": { label: "2024级培养方案", ready: true, note: "" },
-  "2025": { label: "2025级培养方案", ready: false, note: "当前暂以 2024 级课程目录展示；若 2025 级培养方案有增删或学期变动，欢迎点击「成为贡献者」提交更新！" },
-  "2026": { label: "2026级培养方案", ready: false, note: "当前暂以 2024 级课程目录展示；欢迎 2026 级同学点击「成为贡献者」补充最新培养方案变动！" },
-  "2023": { label: "2023级培养方案", ready: false, note: "当前暂以 2024 级课程目录展示；若 2023 级培养方案有差异，欢迎点击「成为贡献者」提交补充！" },
-};
-
-// Global State
-let CATALOG = null;
-let ALL_COURSES = [];
-let ALL_FILES_FLAT = [];
-let state = {
-  mode: "home", // "home" | "course" | "guide" | "large" | "contribute"
-  activeYear: localStorage.getItem("whu_eis_year") || "2024",
-  activeSemId: "01-大一上",
-  activeCourseId: null,
-  activeBucket: "全部",
-  localQuery: "",
-  visibleLimit: 40,
-  mirror: "cn",
-};
-
-// PDF.js Viewer State
-let pdfState = {
-  doc: null,
-  page: 1,
-  scale: 1.25,
-  continuous: false,
-  currentItem: null,
-  rendering: false,
-};
-
-if (window.pdfjsLib) {
-  window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-    "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+function extractReleaseAssetName(releaseUrl) {
+  try {
+    return decodeURIComponent(releaseUrl.split("/").pop() || "");
+  } catch {
+    return releaseUrl.split("/").pop() || "";
+  }
 }
 
-function getFileUrl(item, mirrorKey = state.mirror) {
-  const m = MIRRORS[mirrorKey] || MIRRORS.direct;
-  if (item.r) return m.release(item.r);
-  return m.raw(CATALOG.repo, CATALOG.branch, item.p, item.s || 0);
+function getEdgeUrl(item, forceDownload = false) {
+  const params = new URLSearchParams();
+  if (item.r) {
+    params.set("release", extractReleaseAssetName(item.r));
+  } else {
+    params.set("path", item.p);
+  }
+  const baseName = (item.n || "file").split("/").pop();
+  params.set("name", baseName);
+  if (forceDownload) params.set("dl", "1");
+  return `${EDGE_PROXY_ORIGIN}/api/file?${params.toString()}`;
+}
+
+function getRawDirectUrl(item) {
+  if (item.r) return item.r;
+  return `https://raw.githubusercontent.com/${CATALOG.repo}/${CATALOG.branch}/${encodePath(item.p)}`;
+}
+
+function getJsDelivrUrl(item) {
+  if (item.r || (item.s && item.s > 19.5)) return null;
+  return `https://cdn.jsdelivr.net/gh/${CATALOG.repo}@${CATALOG.branch}/${encodePath(item.p)}`;
 }
 
 function getPreviewCandidates(item) {
-  const primary = getFileUrl(item, state.mirror);
-  const direct = getFileUrl(item, "direct");
-  const cn = getFileUrl(item, "cn");
-  return [...new Set([primary, direct, cn])];
-}
-
-function getDirectUrl(item) {
-  return getFileUrl(item, "direct");
+  const list = [getEdgeUrl(item, false)];
+  const jsd = getJsDelivrUrl(item);
+  if (jsd) list.push(jsd);
+  list.push(getRawDirectUrl(item));
+  return [...new Set(list)];
 }
 
 function canPreview(item) {
-  if (item.r) return false; // >45MB Release assets: direct download
+  if (item.r) return false;
   return ["pdf", "ppt", "doc", "img", "code"].includes(item.k);
 }
 
@@ -115,21 +100,60 @@ function kindLabel(k) {
   return map[k] || "FILE";
 }
 
+// Toast helper
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
+}
+
+// Global State
+let CATALOG = null;
+let ALL_COURSES = [];
+let ALL_FILES_FLAT = [];
+let state = {
+  mode: "home", // "home" | "course" | "guide" | "large" | "contribute"
+  activeYear: localStorage.getItem("whu_eis_year") || "2024",
+  activeSemId: "01-大一上",
+  activeCourseId: null,
+  activeBucket: "全部",
+  localQuery: "",
+  visibleLimit: 40,
+};
+
+// PDF.js Viewer State
+let pdfState = {
+  doc: null,
+  page: 1,
+  scale: 1.0,
+  autoFitDone: false,
+  continuous: false,
+  currentItem: null,
+  rendering: false,
+};
+
+if (window.pdfjsLib) {
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc = "./vendor/pdfjs/pdf.worker.min.js?v=7";
+}
+
 // ================= Initialization =================
 async function init() {
   try {
-    const res = await fetch("./data/catalog.json");
+    const res = await fetch("./data/catalog.json?v=7");
     CATALOG = await res.json();
-  } catch (e) {
+  } catch {
     document.getElementById("mainStage").innerHTML = `
       <div class="bento-card empty-box">
         <h3>资料索引加载失败</h3>
-        <p>请刷新页面或检查网络连接。</p>
+        <p>请刷新页面重试。</p>
       </div>`;
     return;
   }
 
-  // Flatten index for instant search
   CATALOG.semesters.forEach((sem) => {
     sem.courses.forEach((c) => {
       c.semId = sem.id;
@@ -206,6 +230,7 @@ function navigateHash(hash) {
 function handleHashRoute() {
   const raw = decodeURIComponent(window.location.hash || "#/");
   closeMobileSidebar();
+  closeYearMenu();
 
   if (raw === "#/" || raw === "" || raw === "#") {
     state.mode = "home";
@@ -256,13 +281,14 @@ function handleHashRoute() {
       updateTopNavActive();
       renderSidebar();
       renderCourse(course);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "instant" });
       return;
     }
   }
   state.mode = "home";
   updateTopNavActive();
   renderHome();
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 
 // ================= Sidebar =================
@@ -271,7 +297,7 @@ function renderSidebar() {
   tabsEl.innerHTML = CATALOG.semesters
     .map(
       (s) => `
-      <button class="sem-tab ${s.id === state.activeSemId ? "active" : ""}" data-sem="${escapeHtml(s.id)}">
+      <button type="button" class="sem-tab ${s.id === state.activeSemId ? "active" : ""}" data-sem="${escapeHtml(s.id)}">
         ${escapeHtml(s.short)}
       </button>`
     )
@@ -297,7 +323,7 @@ function renderSidebar() {
           const hasData = c.files.length > 0 || c.large.length > 0;
           const active = state.mode === "course" && state.activeCourseId === c.id;
           return `
-            <button class="course-btn ${active ? "active" : ""}" data-cid="${escapeHtml(c.id)}">
+            <button type="button" class="course-btn ${active ? "active" : ""}" data-cid="${escapeHtml(c.id)}">
               <span>${escapeHtml(c.name)}</span>
               <span class="course-dot ${hasData ? "" : "empty"}" title="${hasData ? "已收录资料" : "待补充"}"></span>
             </button>`;
@@ -326,7 +352,7 @@ function renderHome() {
       const chips = sem.courses
         .map(
           (c) => `
-          <button class="mini-course-chip cat-${c.cat}" data-cid="${escapeHtml(c.id)}">
+          <button type="button" class="mini-course-chip cat-${c.cat}" data-cid="${escapeHtml(c.id)}">
             ${escapeHtml(c.name)}
           </button>`
         )
@@ -346,7 +372,7 @@ function renderHome() {
     <section class="bento-card home-hero">
       <div class="hero-copy">
         <h1>WHU · EIS 开源共创</h1>
-        <p>武汉大学电子信息学院本科课程共享资料站（大一上 → 大三上），按培养方案分类归档，支持全站秒搜、PDF 在线逐页阅览、一键下载以及按课程评价与讨论。</p>
+        <p>武汉大学电子信息学院本科课程共享资料站，依据培养方案覆盖大一至大四完整课程，支持全站秒搜、PDF 在线逐页阅览、高速下载以及按课程评价与讨论。</p>
         <div class="notice-pill">
           如有部分资料的作者可以联系到，我们将及时补充署名；若原作者不希望公开收录，请随时通过 GitHub Issue 联系移除。
         </div>
@@ -406,7 +432,7 @@ function renderCourse(course) {
           ${availableBuckets
             .map(
               (b) => `
-              <button class="bucket-pill ${b === state.activeBucket ? "active" : ""}" data-b="${b}">
+              <button type="button" class="bucket-pill ${b === state.activeBucket ? "active" : ""}" data-b="${b}">
                 ${b === "大包" ? "📦 教材大包" : b}
               </button>`
             )
@@ -472,7 +498,7 @@ function renderCourseFiles(course) {
       <div class="empty-box">
         <h3>这里暂时还是空的 🪴</h3>
         <p>欢迎修读过这门课的同学通过 GitHub PR 补充课件、真题、笔记或实验资料！</p>
-        <a class="primary-btn" href="https://github.com/${CATALOG.repo}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">去贡献资料</a>
+        <a class="primary-btn" href="#/contribute">✨ 成为贡献者</a>
       </div>`;
     moreEl.innerHTML = "";
     return;
@@ -481,16 +507,20 @@ function renderCourseFiles(course) {
   const slice = items.slice(0, state.visibleLimit);
   listEl.innerHTML = slice.map((it, i) => buildFileRowHtml(it, i)).join("");
 
-  // Bind preview & download actions
   listEl.querySelectorAll(".act-preview").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const idx = Number(btn.dataset.idx);
-      openViewer(slice[idx]);
+      openViewer(slice[Number(btn.dataset.idx)]);
+    });
+  });
+
+  listEl.querySelectorAll(".act-download").forEach((a) => {
+    a.addEventListener("click", () => {
+      showToast("正在通过加速通道开始下载…");
     });
   });
 
   if (items.length > state.visibleLimit) {
-    moreEl.innerHTML = `<button id="loadMoreBtn" class="secondary-btn">展开更多资料（还有 ${items.length - state.visibleLimit} 项）</button>`;
+    moreEl.innerHTML = `<button type="button" id="loadMoreBtn" class="secondary-btn">展开更多资料（还有 ${items.length - state.visibleLimit} 项）</button>`;
     document.getElementById("loadMoreBtn").addEventListener("click", () => {
       state.visibleLimit += 60;
       renderCourseFiles(course);
@@ -501,9 +531,9 @@ function renderCourseFiles(course) {
 }
 
 function buildFileRowHtml(it, idx) {
-  const dlUrl = getFileUrl(it);
+  const dlUrl = getEdgeUrl(it, true);
   const previewBtn = canPreview(it)
-    ? `<button class="act-btn act-preview" data-idx="${idx}">👁️ 预览</button>`
+    ? `<button type="button" class="act-btn act-preview" data-idx="${idx}">👁️ 预览</button>`
     : "";
   const bucketTag = `<span class="bucket-mini ${it.r ? "is-large" : ""}">${it.r ? "教材大包" : escapeHtml(it.b)}</span>`;
 
@@ -516,11 +546,12 @@ function buildFileRowHtml(it, idx) {
       </div>
       <div class="file-actions">
         ${previewBtn}
-        <a class="act-btn act-download" href="${escapeHtml(dlUrl)}" target="_blank" rel="noopener" download>⬇ 下载</a>
+        <a class="act-btn act-download" href="${escapeHtml(dlUrl)}">⬇ 下载</a>
       </div>
     </div>`;
 }
 
+// ================= Contribute, Guide & Large Files Views =================
 function renderContribute() {
   const stage = document.getElementById("mainStage");
   stage.innerHTML = `
@@ -572,12 +603,10 @@ function renderContribute() {
   `;
 }
 
-// ================= Guide & Large Files Views =================
 function renderGuide() {
   const stage = document.getElementById("mainStage");
   const items = CATALOG.guide || [];
   stage.innerHTML = `
-    ${renderYearBannerHtml()}
     <section class="bento-card course-hero">
       <div class="course-hero-left">
         <h1>📘 培养方案与通用模板</h1>
@@ -593,6 +622,9 @@ function renderGuide() {
   document.getElementById("guideList").querySelectorAll(".act-preview").forEach((btn) => {
     btn.addEventListener("click", () => openViewer(items[Number(btn.dataset.idx)]));
   });
+  document.getElementById("guideList").querySelectorAll(".act-download").forEach((a) => {
+    a.addEventListener("click", () => showToast("正在通过加速通道开始下载…"));
+  });
 }
 
 function renderLargeFiles() {
@@ -602,16 +634,15 @@ function renderLargeFiles() {
     c.large.forEach((f) => allLarge.push({ ...f, courseName: c.name }));
   });
   stage.innerHTML = `
-    ${renderYearBannerHtml()}
     <section class="bento-card course-hero">
       <div class="course-hero-left">
         <h1>📦 超大教材与合集直链</h1>
-        <span class="big-tag cat-专选">GitHub Releases</span>
+        <span class="big-tag cat-专选">边缘加速下载</span>
       </div>
       <a class="secondary-btn" href="https://github.com/${CATALOG.repo}/releases/tag/${CATALOG.releaseTag}" target="_blank" rel="noopener">打开 Release 页</a>
     </section>
     <section class="bento-card">
-      <div class="file-list">
+      <div id="largeList" class="file-list">
         ${allLarge
           .map(
             (it) => `
@@ -622,7 +653,7 @@ function renderLargeFiles() {
               <span class="file-title">${escapeHtml(it.n)}</span>
             </div>
             <div class="file-actions">
-              <a class="act-btn act-download" href="${escapeHtml(getFileUrl(it))}" target="_blank" rel="noopener" download>⬇ 直链下载</a>
+              <a class="act-btn act-download" href="${escapeHtml(getEdgeUrl(it, true))}">⬇ 极速下载</a>
             </div>
           </div>`
           )
@@ -630,6 +661,9 @@ function renderLargeFiles() {
       </div>
     </section>
   `;
+  document.getElementById("largeList").querySelectorAll(".act-download").forEach((a) => {
+    a.addEventListener("click", () => showToast("正在通过加速通道开始下载…"));
+  });
 }
 
 // ================= Giscus Dynamic Mount =================
@@ -686,7 +720,7 @@ function handleGlobalSearch(q) {
     html += matchedCourses
       .map(
         (c) => `
-        <button class="sr-item" data-type="course" data-cid="${escapeHtml(c.id)}">
+        <button type="button" class="sr-item" data-type="course" data-cid="${escapeHtml(c.id)}">
           <span class="sr-name">📚 ${escapeHtml(c.name)}</span>
           <span class="sr-course-pill cat-${c.cat}">${c.cat} · ${escapeHtml(c.semLabel)}</span>
         </button>`
@@ -699,7 +733,7 @@ function handleGlobalSearch(q) {
     html += matchedFiles
       .map(
         (f, i) => `
-        <button class="sr-item" data-type="file" data-fidx="${i}">
+        <button type="button" class="sr-item" data-type="file" data-fidx="${i}">
           <span class="sr-name">${kindLabel(f.k)} · ${escapeHtml(f.n)}</span>
           <span class="sr-course-pill">${escapeHtml(f.courseName)}</span>
         </button>`
@@ -722,7 +756,8 @@ function handleGlobalSearch(q) {
         if (canPreview(fileItem)) {
           openViewer(fileItem);
         } else {
-          window.open(getFileUrl(fileItem), "_blank", "noopener");
+          showToast("正在通过加速通道开始下载…");
+          window.location.href = getEdgeUrl(fileItem, true);
         }
       }
     });
@@ -734,7 +769,8 @@ async function openViewer(item) {
   pdfState.currentItem = item;
   pdfState.doc = null;
   pdfState.page = 1;
-  pdfState.scale = 1.25;
+  pdfState.scale = 1.0;
+  pdfState.autoFitDone = false;
   pdfState.continuous = false;
 
   const modal = document.getElementById("viewerModal");
@@ -744,56 +780,63 @@ async function openViewer(item) {
   const pdfCtrl = document.getElementById("pdfControls");
   const body = document.getElementById("viewerBody");
 
-  const url = getFileUrl(item);
+  const dlUrl = getEdgeUrl(item, true);
+  const inlineUrl = getEdgeUrl(item, false);
+
   titleEl.textContent = item.n;
   badgeEl.textContent = kindLabel(item.k);
   badgeEl.className = `kind-badge k-${item.k}`;
-  dlBtn.href = url;
+  dlBtn.href = dlUrl;
   modal.classList.remove("hidden");
   document.body.style.overflow = "hidden";
 
   if (item.k === "pdf") {
     pdfCtrl.classList.remove("hidden");
     document.getElementById("pdfModeBtn").classList.remove("active");
-    document.getElementById("pdfZoomLabel").textContent = "125%";
-    await loadPdfDocument(url, item);
+    await loadPdfDocument(item);
   } else if (item.k === "ppt" || item.k === "doc") {
     pdfCtrl.classList.add("hidden");
-    // Office Web Viewer requires a direct public URL (GitHub raw works directly with MS servers!)
-    const officeSrc = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(getDirectUrl(item))}`;
+    const officeSrc = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(getRawDirectUrl(item))}`;
     body.innerHTML = `<iframe class="viewer-iframe" src="${officeSrc}" title="${escapeHtml(item.n)}"></iframe>`;
   } else if (item.k === "img") {
     pdfCtrl.classList.add("hidden");
-    body.innerHTML = `<img class="viewer-img" src="${escapeHtml(url)}" alt="${escapeHtml(item.n)}" />`;
+    body.innerHTML = `<img class="viewer-img" src="${escapeHtml(inlineUrl)}" alt="${escapeHtml(item.n)}" />`;
   } else if (item.k === "code") {
     pdfCtrl.classList.add("hidden");
-    body.innerHTML = `<div class="viewer-status"><h3>正在加载文本内容…</h3></div>`;
-    try {
-      const resp = await fetch(url);
-      if (!resp.ok) throw new Error("HTTP " + resp.status);
-      const txt = await resp.text();
-      body.innerHTML = `<pre class="code-viewer"><code>${escapeHtml(txt)}</code></pre>`;
-    } catch {
+    body.innerHTML = `<div class="viewer-status"><h3>正在加载内容…</h3></div>`;
+    let loadedText = null;
+    for (const cand of getPreviewCandidates(item)) {
+      try {
+        const resp = await fetch(cand);
+        if (resp.ok) {
+          loadedText = await resp.text();
+          break;
+        }
+      } catch {}
+    }
+    if (loadedText !== null) {
+      body.innerHTML = `<pre class="code-viewer"><code>${escapeHtml(loadedText)}</code></pre>`;
+    } else {
       body.innerHTML = `
         <div class="viewer-status">
           <h3>在线预览加载受阻</h3>
           <p>请直接下载原文件查看。</p>
-          <a class="primary-btn" href="${escapeHtml(getDirectUrl(item))}" target="_blank" rel="noopener">直接下载原件</a>
+          <a class="primary-btn" href="${escapeHtml(dlUrl)}">直接下载原件</a>
         </div>`;
     }
   }
 }
 
-async function loadPdfDocument(url, item) {
+async function loadPdfDocument(item) {
   const body = document.getElementById("viewerBody");
-  body.innerHTML = `<div class="viewer-status"><h3>正在加载 PDF 页面…</h3><p>支持逐页翻阅与缩放</p></div>`;
+  body.innerHTML = `<div class="viewer-status"><h3>正在加速加载 PDF…</h3><p>支持按页流式加载与自动适配屏宽</p></div>`;
 
   if (!window.pdfjsLib) {
     body.innerHTML = `
       <div class="viewer-status">
-        <h3>PDF 引擎未就绪</h3>
-        <p>请直接点击下方按钮下载或在新标签页打开。</p>
-        <a class="primary-btn" href="${escapeHtml(url)}" target="_blank" rel="noopener">打开原件</a>
+        <h3>PDF 引擎加载中</h3>
+        <p>请直接下载原件阅读。</p>
+        <a class="primary-btn" href="${escapeHtml(getEdgeUrl(item, true))}">下载原件</a>
       </div>`;
     return;
   }
@@ -804,19 +847,29 @@ async function loadPdfDocument(url, item) {
     try {
       const loadingTask = window.pdfjsLib.getDocument({
         url: candUrl,
-        cMapUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/",
+        cMapUrl: "./vendor/pdfjs/cmaps/",
         cMapPacked: true,
+        rangeChunkSize: 262144, // 256KB chunks for fast first-page Range streaming
+        disableAutoFetch: true,
+        disableStream: false,
       });
       pdfState.doc = await loadingTask.promise;
-      document.getElementById("viewerDownloadBtn").href = candUrl;
       loaded = true;
       break;
     } catch {
-      // Try next CDN/direct candidate automatically
+      // Automatically try next fast candidate
     }
   }
 
   if (loaded && pdfState.doc) {
+    // Auto-calculate crisp fit-to-width scale for phone or desktop
+    const firstPage = await pdfState.doc.getPage(1);
+    const baseVp = firstPage.getViewport({ scale: 1.0 });
+    const availW = Math.max(280, (body.clientWidth || window.innerWidth) - 24);
+    const fitScale = Math.min(1.45, Math.max(0.45, availW / baseVp.width));
+    pdfState.scale = +fitScale.toFixed(2);
+    pdfState.autoFitDone = true;
+
     document.getElementById("pdfTotalPages").textContent = String(pdfState.doc.numPages);
     document.getElementById("pdfPageInput").max = String(pdfState.doc.numPages);
     document.getElementById("pdfPageInput").value = "1";
@@ -825,8 +878,8 @@ async function loadPdfDocument(url, item) {
     body.innerHTML = `
       <div class="viewer-status">
         <h3>当前网络加载 PDF 较慢</h3>
-        <p>可以直接下载原件到本地阅读。</p>
-        <a class="primary-btn" href="${escapeHtml(getDirectUrl(item))}" target="_blank" rel="noopener">直接下载 PDF</a>
+        <p>可以直接点击下方按钮高速下载到本地阅读。</p>
+        <a class="primary-btn" href="${escapeHtml(getEdgeUrl(item, true))}">直接下载 PDF</a>
       </div>`;
   }
 }
@@ -840,14 +893,14 @@ async function renderPdfView() {
 
   try {
     if (pdfState.continuous) {
-      const maxPages = Math.min(pdfState.doc.numPages, 40);
+      const maxPages = Math.min(pdfState.doc.numPages, 30);
       for (let p = 1; p <= maxPages; p++) {
         await appendPdfCanvas(p, body);
       }
       if (pdfState.doc.numPages > maxPages) {
         const note = document.createElement("div");
         note.className = "viewer-status";
-        note.innerHTML = `<p>连续模式默认先渲染前 ${maxPages} 页，切回单页模式可跳至任意页（共 ${pdfState.doc.numPages} 页）。</p>`;
+        note.innerHTML = `<p>连续模式默认展示前 ${maxPages} 页，切回单页模式可跳至任意页（共 ${pdfState.doc.numPages} 页）。</p>`;
         body.appendChild(note);
       }
     } else {
@@ -885,28 +938,6 @@ function closeViewer() {
 }
 
 // ================= Controls & Events =================
-function updateMirrorUI() {
-  const btn = document.getElementById("mirrorToggle");
-  const label = document.getElementById("mirrorLabel");
-  const m = MIRRORS[state.mirror] || MIRRORS.cn;
-  label.textContent = m.label;
-  btn.classList.toggle("direct-mode", state.mirror === "direct");
-}
-
-function toggleMirror() {
-  state.mirror = state.mirror === "cn" ? "direct" : "cn";
-  localStorage.setItem("whu_eis_mirror", state.mirror);
-  updateMirrorUI();
-  if (state.mode === "course") {
-    const c = ALL_COURSES.find((x) => x.id === state.activeCourseId);
-    if (c) renderCourseFiles(c);
-  } else if (state.mode === "large") {
-    renderLargeFiles();
-  } else if (state.mode === "guide") {
-    renderGuide();
-  }
-}
-
 function closeMobileSidebar() {
   document.getElementById("sidebar").classList.remove("open");
   document.getElementById("sidebarBackdrop").classList.add("hidden");
@@ -955,7 +986,6 @@ function bindGlobalEvents() {
   document.getElementById("openGuideBtn").addEventListener("click", () => navigateHash("#/guide"));
   document.getElementById("openLargeBtn").addEventListener("click", () => navigateHash("#/large"));
 
-  // Mobile sidebar drawer
   document.getElementById("menuToggle").addEventListener("click", () => {
     document.getElementById("sidebar").classList.add("open");
     document.getElementById("sidebarBackdrop").classList.remove("hidden");
@@ -964,7 +994,6 @@ function bindGlobalEvents() {
   document.getElementById("closeSidebar").addEventListener("click", closeMobileSidebar);
   document.getElementById("sidebarBackdrop").addEventListener("click", closeMobileSidebar);
 
-  // Search box
   const searchInput = document.getElementById("globalSearch");
   searchInput.addEventListener("input", (e) => handleGlobalSearch(e.target.value));
   document.addEventListener("click", (e) => {
@@ -978,16 +1007,19 @@ function bindGlobalEvents() {
       searchInput.focus();
     } else if (e.key === "Escape") {
       document.getElementById("searchDropdown").classList.add("hidden");
+      closeYearMenu();
       if (!document.getElementById("viewerModal").classList.contains("hidden")) {
         closeViewer();
       }
     }
   });
 
-  // Viewer controls
   document.getElementById("viewerCloseBtn").addEventListener("click", closeViewer);
   document.getElementById("viewerModal").addEventListener("click", (e) => {
     if (e.target.id === "viewerModal") closeViewer();
+  });
+  document.getElementById("viewerDownloadBtn").addEventListener("click", () => {
+    showToast("正在通过加速通道开始下载…");
   });
   document.getElementById("pdfPrev").addEventListener("click", () => {
     if (!pdfState.doc || pdfState.page <= 1) return;
@@ -1011,7 +1043,7 @@ function bindGlobalEvents() {
     renderPdfView();
   });
   document.getElementById("pdfZoomOut").addEventListener("click", () => {
-    pdfState.scale = Math.max(0.6, +(pdfState.scale - 0.2).toFixed(2));
+    pdfState.scale = Math.max(0.4, +(pdfState.scale - 0.2).toFixed(2));
     renderPdfView();
   });
   document.getElementById("pdfModeBtn").addEventListener("click", (e) => {
