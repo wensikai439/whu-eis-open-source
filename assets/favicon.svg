@@ -1,8 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect x="8" y="12" width="48" height="42" rx="14" fill="#FFE4EE" stroke="#241E38" stroke-width="4"/>
-  <path d="M20 5v7M32 4v8M44 5v7M20 54v6M32 54v6M44 54v6M3 25h5M3 39h5M56 25h5M56 39h5" stroke="#241E38" stroke-width="4" stroke-linecap="round"/>
-  <circle cx="24" cy="32" r="3.5" fill="#241E38"/>
-  <circle cx="40" cy="32" r="3.5" fill="#241E38"/>
-  <path d="M27 40c2.6 2.8 7.4 2.8 10 0" fill="none" stroke="#241E38" stroke-width="3.6" stroke-linecap="round"/>
-  <path d="M46 10c4.5-4.2 10-1.6 8.8 3.6-.8 3.6-5.2 5.4-8.8 3.4-1.5-2.6-1.2-5.4 0-7Z" fill="#FF5C8A" stroke="#241E38" stroke-width="3"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="eisGrad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF5C8A"/>
+      <stop offset="55%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="18" fill="url(#eisGrad)" stroke="#241E38" stroke-width="4"/>
+  <!-- Crisp stylized Fourier signal wave -->
+  <path d="M13 35 C18 35, 19 20, 24.5 20 C30 20, 31 44, 36.5 44 C42 44, 43 28, 48.5 28 C50 28, 51 29.5, 52 31" stroke="#FFFFFF" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Minimalist 4-point sakura sparkle -->
+  <path d="M46 13 L47.8 17.2 L52 19 L47.8 20.8 L46 25 L44.2 20.8 L40 19 L44.2 17.2 Z" fill="#FFF1F5"/>
 </svg>

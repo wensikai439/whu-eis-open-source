@@ -42,18 +42,26 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
+const CURRICULUM_YEARS = {
+  "2024": { label: "2024级培养方案", ready: true, note: "" },
+  "2025": { label: "2025级培养方案", ready: false, note: "当前暂以 2024 级课程目录展示；若 2025 级培养方案有增删或学期变动，欢迎点击「成为贡献者」提交更新！" },
+  "2026": { label: "2026级培养方案", ready: false, note: "当前暂以 2024 级课程目录展示；欢迎 2026 级同学点击「成为贡献者」补充最新培养方案变动！" },
+  "2023": { label: "2023级培养方案", ready: false, note: "当前暂以 2024 级课程目录展示；若 2023 级培养方案有差异，欢迎点击「成为贡献者」提交补充！" },
+};
+
 // Global State
 let CATALOG = null;
 let ALL_COURSES = [];
 let ALL_FILES_FLAT = [];
 let state = {
-  mode: "home", // "home" | "course" | "guide" | "large"
+  mode: "home", // "home" | "course" | "guide" | "large" | "contribute"
+  activeYear: localStorage.getItem("whu_eis_year") || "2024",
   activeSemId: "01-大一上",
   activeCourseId: null,
   activeBucket: "全部",
   localQuery: "",
   visibleLimit: 40,
-  mirror: localStorage.getItem("whu_eis_mirror") || "cn",
+  mirror: "cn",
 };
 
 // PDF.js Viewer State
@@ -149,9 +157,27 @@ async function init() {
   });
 
   bindGlobalEvents();
-  updateMirrorUI();
+  const ySel = document.getElementById("yearSelect");
+  if (ySel) ySel.value = state.activeYear;
   renderSidebar();
   handleHashRoute();
+}
+
+function updateTopNavActive() {
+  const homeBtn = document.getElementById("homeNavBtn");
+  const contribBtn = document.getElementById("contributeNavBtn");
+  if (homeBtn) homeBtn.classList.toggle("active", state.mode === "home");
+  if (contribBtn) contribBtn.classList.toggle("active", state.mode === "contribute");
+}
+
+function renderYearBannerHtml() {
+  const info = CURRICULUM_YEARS[state.activeYear] || CURRICULUM_YEARS["2024"];
+  if (info.ready) return "";
+  return `
+    <div class="year-banner">
+      <span>📅 ${escapeHtml(info.label)}：${escapeHtml(info.note)}</span>
+      <a href="#/contribute" class="act-btn act-download">去补充方案</a>
+    </div>`;
 }
 
 // ================= Routing =================
@@ -170,13 +196,24 @@ function handleHashRoute() {
   if (raw === "#/" || raw === "" || raw === "#") {
     state.mode = "home";
     state.activeCourseId = null;
+    updateTopNavActive();
     renderSidebar();
     renderHome();
+    return;
+  }
+  if (raw === "#/contribute") {
+    state.mode = "contribute";
+    state.activeCourseId = null;
+    updateTopNavActive();
+    renderSidebar();
+    renderContribute();
+    window.scrollTo({ top: 0, behavior: "smooth" });
     return;
   }
   if (raw === "#/guide") {
     state.mode = "guide";
     state.activeCourseId = null;
+    updateTopNavActive();
     renderSidebar();
     renderGuide();
     return;
@@ -184,6 +221,7 @@ function handleHashRoute() {
   if (raw === "#/large") {
     state.mode = "large";
     state.activeCourseId = null;
+    updateTopNavActive();
     renderSidebar();
     renderLargeFiles();
     return;
@@ -198,6 +236,7 @@ function handleHashRoute() {
       state.activeBucket = "全部";
       state.localQuery = "";
       state.visibleLimit = 40;
+      updateTopNavActive();
       renderSidebar();
       renderCourse(course);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -205,6 +244,7 @@ function handleHashRoute() {
     }
   }
   state.mode = "home";
+  updateTopNavActive();
   renderHome();
 }
 
@@ -285,6 +325,7 @@ function renderHome() {
     .join("");
 
   stage.innerHTML = `
+    ${renderYearBannerHtml()}
     <section class="bento-card home-hero">
       <div class="hero-copy">
         <h1>WHU · EIS 开源共创</h1>
@@ -332,6 +373,7 @@ function renderCourse(course) {
   );
 
   stage.innerHTML = `
+    ${renderYearBannerHtml()}
     <section class="bento-card course-hero">
       <div class="course-hero-left">
         <h1>${escapeHtml(course.name)}</h1>
@@ -462,11 +504,63 @@ function buildFileRowHtml(it, idx) {
     </div>`;
 }
 
+function renderContribute() {
+  const stage = document.getElementById("mainStage");
+  stage.innerHTML = `
+    <section class="bento-card course-hero">
+      <div class="course-hero-left">
+        <h1>✨ 成为贡献者</h1>
+        <span class="big-tag cat-公选">欢迎共建</span>
+      </div>
+      <a class="primary-btn" href="https://github.com/${CATALOG.repo}/pulls" target="_blank" rel="noopener">直接提交 PR</a>
+    </section>
+
+    <section class="bento-card">
+      <div class="section-heading">
+        <h2>三种最简单的参与方式</h2>
+      </div>
+      <div class="contrib-grid">
+        <div class="contrib-step">
+          <span class="cat-label cat-专必">01 · 补充资料</span>
+          <h3>上传课件、真题或笔记</h3>
+          <p>按学期与课程放进对应目录（01-课件讲义 / 02-历年真题 / 03-笔记与习题 / 04-实验与代码），提 PR 即可合并上线。</p>
+        </div>
+        <div class="contrib-step">
+          <span class="cat-label cat-专选">02 · 适配新年份</span>
+          <h3>同步最新培养方案变动</h3>
+          <p>若新年级培养方案有新增课程、学分调整或学期变化，欢迎在 Issue 中附上新版培养方案，我们会同步更新年份选项。</p>
+        </div>
+        <div class="contrib-step">
+          <span class="cat-label cat-公必">03 · 认领署名</span>
+          <h3>联系原作者补充署名</h3>
+          <p>如有部分资料的作者可以联系到，请提交 Issue 说明资料名与作者 GitHub 主页，我们将第一时间在致谢墙补充头像与署名。</p>
+        </div>
+      </div>
+      <div class="contrib-actions">
+        <a class="primary-btn" href="https://github.com/${CATALOG.repo}/issues/new" target="_blank" rel="noopener">📝 提交 Issue / 认领署名</a>
+        <a class="secondary-btn" href="https://github.com/${CATALOG.repo}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">📖 查看贡献规范</a>
+        <a class="act-btn act-preview" href="#/">返回首页</a>
+      </div>
+    </section>
+
+    <section class="bento-card">
+      <div class="section-heading">
+        <h2>💖 贡献者致谢墙</h2>
+      </div>
+      <div class="empty-box">
+        <h3>虚位以待，欢迎成为首批贡献者</h3>
+        <p>提交资料或认领署名后，你的头像与主页链接将展示在这里和 GitHub 首页致谢区。</p>
+      </div>
+    </section>
+  `;
+}
+
 // ================= Guide & Large Files Views =================
 function renderGuide() {
   const stage = document.getElementById("mainStage");
   const items = CATALOG.guide || [];
   stage.innerHTML = `
+    ${renderYearBannerHtml()}
     <section class="bento-card course-hero">
       <div class="course-hero-left">
         <h1>📘 培养方案与通用模板</h1>
@@ -491,6 +585,7 @@ function renderLargeFiles() {
     c.large.forEach((f) => allLarge.push({ ...f, courseName: c.name }));
   });
   stage.innerHTML = `
+    ${renderYearBannerHtml()}
     <section class="bento-card course-hero">
       <div class="course-hero-left">
         <h1>📦 超大教材与合集直链</h1>
@@ -665,8 +760,8 @@ async function openViewer(item) {
       body.innerHTML = `
         <div class="viewer-status">
           <h3>在线预览加载受阻</h3>
-          <p>请点击右上角「切换线路」重试，或直接下载原文件查看。</p>
-          <a class="primary-btn" href="${escapeHtml(url)}" target="_blank" rel="noopener">直接下载原件</a>
+          <p>请直接下载原文件查看。</p>
+          <a class="primary-btn" href="${escapeHtml(getDirectUrl(item))}" target="_blank" rel="noopener">直接下载原件</a>
         </div>`;
     }
   }
@@ -712,8 +807,8 @@ async function loadPdfDocument(url, item) {
   } else {
     body.innerHTML = `
       <div class="viewer-status">
-        <h3>当前线路加载 PDF 较慢或受限</h3>
-        <p>点击右上角「切换线路」或直接下载原件查看。</p>
+        <h3>当前网络加载 PDF 较慢</h3>
+        <p>可以直接下载原件到本地阅读。</p>
         <a class="primary-btn" href="${escapeHtml(getDirectUrl(item))}" target="_blank" rel="noopener">直接下载 PDF</a>
       </div>`;
   }
@@ -807,10 +902,23 @@ function bindGlobalEvents() {
     e.preventDefault();
     navigateHash("#/");
   });
+  document.getElementById("homeNavBtn").addEventListener("click", (e) => {
+    e.preventDefault();
+    navigateHash("#/");
+  });
+  document.getElementById("contributeNavBtn").addEventListener("click", (e) => {
+    e.preventDefault();
+    navigateHash("#/contribute");
+  });
+
+  document.getElementById("yearSelect").addEventListener("change", (e) => {
+    state.activeYear = e.target.value;
+    localStorage.setItem("whu_eis_year", state.activeYear);
+    handleHashRoute();
+  });
 
   document.getElementById("openGuideBtn").addEventListener("click", () => navigateHash("#/guide"));
   document.getElementById("openLargeBtn").addEventListener("click", () => navigateHash("#/large"));
-  document.getElementById("mirrorToggle").addEventListener("click", toggleMirror);
 
   // Mobile sidebar drawer
   document.getElementById("menuToggle").addEventListener("click", () => {
@@ -844,10 +952,6 @@ function bindGlobalEvents() {
   document.getElementById("viewerCloseBtn").addEventListener("click", closeViewer);
   document.getElementById("viewerModal").addEventListener("click", (e) => {
     if (e.target.id === "viewerModal") closeViewer();
-  });
-  document.getElementById("viewerMirrorBtn").addEventListener("click", () => {
-    toggleMirror();
-    if (pdfState.currentItem) openViewer(pdfState.currentItem);
   });
   document.getElementById("pdfPrev").addEventListener("click", () => {
     if (!pdfState.doc || pdfState.page <= 1) return;
