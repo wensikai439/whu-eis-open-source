@@ -4,12 +4,13 @@
 
 **武汉大学电子信息学院本科课程资料库（大一上 → 大三上）**
 
-[![Online Site](https://img.shields.io/badge/在线资料站-搜索_·_看PDF_·_评课-FF5C8A?style=flat-square&labelColor=221C35)](https://wensikai439.github.io/whu-eis-open-source/)
+[![Online Site](https://img.shields.io/badge/在线资料站-GitHub_Pages-FF5C8A?style=flat-square&labelColor=221C35)](https://wensikai439.github.io/whu-eis-open-source/)
+[![Cloudflare Mirror](https://img.shields.io/badge/国内备用线路-Cloudflare_Pages-10B981?style=flat-square&labelColor=221C35)](https://whu-eis-courseware.pages.dev/)
 [![WHU EIS](https://img.shields.io/badge/WHU-电子信息学院-0F172A?style=flat-square&labelColor=0284C7)](./00-培养方案与指南/电子信息学院培养方案要点.md)
 [![Terms](https://img.shields.io/badge/范围-大一上_至_大三上-0F172A?style=flat-square&labelColor=0369A1)](#课程一览)
 [![Releases](https://img.shields.io/badge/大文件直链-Releases-0F172A?style=flat-square&labelColor=1D4ED8)](./LARGE_FILES.md)
 
-[🌐 在线资料站](https://wensikai439.github.io/whu-eis-open-source/) · [项目简介](#项目简介) · [致谢](#致谢) · [课程一览](#课程一览) · [下载方式](#下载方式) · [共建与署名](#共建与署名声明)
+[🌐 在线资料站（主站）](https://wensikai439.github.io/whu-eis-open-source/) · [⚡ 国内备用站](https://whu-eis-courseware.pages.dev/) · [项目简介](#项目简介) · [致谢](#致谢) · [课程一览](#课程一览) · [下载方式](#下载方式) · [共建与署名](#共建与署名声明)
 
 </div>
 
