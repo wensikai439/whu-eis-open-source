@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>接口技术作业 - 习题5、13、14</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap');
+:root{--bg:#0d0f14;--card:#151820;--card2:#1b1f2b;--border:#262b3a;--accent:#5b9aff;--accent2:#5ce0b0;--accent3:#f5a338;--accent4:#e87db5;--text:#e0e3ea;--text2:#7e8399;--red:#ef4444;--green:#22c55e;--blue:#3b82f6;--purple:#a78bfa;--teal:#2dd4bf}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans SC',sans-serif;line-height:1.85;padding:2rem 1rem}
+.container{max-width:1000px;margin:0 auto}
+h1{font-size:1.7rem;font-weight:700;text-align:center;margin-bottom:.3rem;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.subtitle{text-align:center;color:var(--text2);font-size:.85rem;margin-bottom:2rem}
+.problem{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.5rem;margin-bottom:2rem}
+.problem-header{display:flex;align-items:center;gap:10px;margin-bottom:1rem;padding-bottom:.8rem;border-bottom:1px solid var(--border)}
+.problem-num{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#000;font-weight:700;font-size:.95rem;padding:4px 14px;border-radius:20px}
+.problem-title{font-size:1.05rem;font-weight:600;color:var(--text)}
+.question-box{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:1rem 1.2rem;margin-bottom:1.2rem;font-size:.9rem;color:var(--text2);line-height:1.8}
+.question-box strong{color:var(--accent3)}
+.step{margin-bottom:1.2rem}
+.step-title{font-weight:600;font-size:.95rem;color:var(--accent);margin-bottom:.5rem;display:flex;align-items:center;gap:6px}
+.step-title .num{background:var(--accent);color:#000;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700}
+.explain{color:var(--text2);font-size:.88rem;line-height:1.85;margin-bottom:.8rem}
+.explain b{color:var(--text);font-weight:500}
+.code-block{background:#0a0c11;border:1px solid var(--border);border-radius:10px;padding:1.2rem;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.75;color:#c9d1d9;margin-bottom:1rem;white-space:pre}
+.kw{color:var(--accent4)}.reg{color:var(--accent)}.num{color:var(--accent3)}.cmt{color:#4a5060;font-style:italic}.lbl{color:var(--accent2)}.dir{color:var(--purple)}
+.note{background:rgba(91,154,255,.08);border-left:3px solid var(--accent);padding:.8rem 1rem;border-radius:0 8px 8px 0;margin:1rem 0;font-size:.85rem;color:var(--text2);line-height:1.8}
+.note strong{color:var(--text)}
+.addr-table{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:12.5px;margin:1rem 0}
+.addr-table th{background:var(--card2);color:var(--accent);padding:8px 10px;text-align:center;border-bottom:2px solid var(--border);font-weight:500;font-size:12px}
+.addr-table td{padding:6px 10px;text-align:center;border-bottom:1px solid var(--border);color:var(--text)}
+.addr-table tr:hover td{background:rgba(91,154,255,.04)}
+.addr-table .hex{color:var(--accent3);font-weight:500}
+.seg-table{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:12px;margin:1rem 0}
+.seg-table th{background:var(--card2);color:var(--accent);padding:6px 8px;text-align:center;border-bottom:2px solid var(--border);font-weight:500}
+.seg-table td{padding:5px 8px;text-align:center;border-bottom:1px solid var(--border);color:var(--text)}
+.seg-table .hex{color:var(--accent3);font-weight:500}
+.circuit-svg{width:100%;max-width:820px;margin:.5rem auto;display:block}
+.chip-rect{stroke-width:1.5;rx:6}
+.chip-label{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:500}
+.chip-sub{font-family:'Noto Sans SC',sans-serif;font-size:10px}
+.pin-label{font-family:'JetBrains Mono',monospace;font-size:9.5px}
+.pin-label2{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500}
+.bus-line{stroke-width:2.5;stroke-linecap:round}
+.sig-line{stroke-width:1.2;stroke-linecap:round}
+.wire{stroke-width:1;stroke-linecap:round}
+.flow-row{display:flex;gap:0;align-items:center;justify-content:center;flex-wrap:wrap;margin:1rem 0}
+.flow-box{background:var(--card2);border:1px solid var(--border);padding:6px 14px;border-radius:8px;font-size:.82rem;text-align:center;color:var(--text)}
+.flow-box small{color:var(--text2);display:block;font-family:'JetBrains Mono',monospace;font-size:.72rem}
+.flow-arr{font-size:1.2rem;color:var(--accent);padding:0 5px}
+.key-point{background:rgba(92,224,176,.07);border:1px solid rgba(92,224,176,.15);border-radius:10px;padding:1rem 1.2rem;margin:1rem 0}
+.key-point h4{color:var(--accent2);font-size:.9rem;margin-bottom:.5rem}
+.key-point p{color:var(--text2);font-size:.85rem;line-height:1.8}
+.key-point p b{color:var(--text)}
+.divider{border:none;border-top:1px dashed var(--border);margin:1.5rem 0}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>接口技术作业 · 习题 5、13、14</h1>
+<p class="subtitle">8255A 并行接口 · 74LS138 译码器 · 7段数码管</p>
+
+<!-- ============================================================ -->
+<!-- 习题5 -->
+<!-- ============================================================ -->
+<div class="problem">
+<div class="problem-header">
+  <span class="problem-num">习题 5</span>
+  <span class="problem-title">74LS138 端口地址译码电路设计</span>
+</div>
+
+<div class="question-box">
+在一个微机系统中，有 <strong>8 个 I/O 接口芯片</strong>，每个芯片上有 <strong>8 个端口地址</strong>。若起始地址为 <strong>300H</strong>，用 <strong>74LS138</strong> 作译码器，试画出端口译码电路，并说明每个芯片的端口地址范围。（参考图 6.3 和图 6.5）
+</div>
+
+<div class="step">
+<div class="step-title"><span class="num">1</span> 地址分析</div>
+<div class="explain">
+8 个芯片 × 8 个端口 = 64 个端口地址，总范围是 <b>300H ~ 33FH</b>。<br><br>
+起始地址 300H 的二进制（取 A9~A0 共10位）：<br>
+<b>300H = 11 0000 0000B</b><br><br>
+地址线分配：<br>
+· <b>A2、A1、A0</b>（低 3 位）→ 接到每个芯片的内部地址线，选择芯片内的 8 个端口<br>
+· <b>A5、A4、A3</b>（中间 3 位）→ 接到 74LS138 的选择端 C、B、A，区分 8 个芯片<br>
+· <b>A9=1、A8=1、A7=0、A6=0</b>（高 4 位）→ 固定不变，用于 74LS138 的使能控制
+</div>
+</div>
+
+<div class="step">
+<div class="step-title"><span class="num">2</span> 74LS138 连接方式</div>
+<div class="explain">
+74LS138 有 3 个使能端：<b>G1</b>（高有效）、<b>G2A</b>（低有效）、<b>G2B</b>（低有效）。<br>
+我们需要在 A9=1、A8=1、A7=0、A6=0 时使能译码器：<br><br>
+· <b>G1 ← A9 · A8</b>（两个都为1时，经与门输出高电平，满足 G1 高有效）<br>
+· <b>G2A ← A7</b>（A7=0，直接满足低有效）<br>
+· <b>G2B ← A6</b>（A6=0，直接满足低有效）<br>
+· <b>C=A5，B=A4，A=A3</b>（选择 Y0~Y7）<br><br>
+Y0~Y7 输出低有效，分别接 8 个芯片的片选 CS#。
+</div>
+</div>
+
+<div class="step">
+<div class="step-title"><span class="num">3</span> 译码电路图</div>
+
+<svg class="circuit-svg" viewBox="0 0 780 420" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1L9 5L1 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </marker>
+  </defs>
+
+  <!-- AND Gate for A9·A8 -->
+  <rect x="60" y="40" width="60" height="40" rx="4" fill="#1b1f2b" stroke="#a78bfa" stroke-width="1.2"/>
+  <text x="90" y="64" text-anchor="middle" fill="#a78bfa" font-family="JetBrains Mono" font-size="12" font-weight="500">&amp;</text>
+  <!-- A9 input -->
+  <line x1="20" y1="52" x2="60" y2="52" stroke="#a78bfa" stroke-width="1"/>
+  <text x="15" y="56" text-anchor="end" fill="#a78bfa" font-family="JetBrains Mono" font-size="11">A9</text>
+  <!-- A8 input -->
+  <line x1="20" y1="68" x2="60" y2="68" stroke="#a78bfa" stroke-width="1"/>
+  <text x="15" y="72" text-anchor="end" fill="#a78bfa" font-family="JetBrains Mono" font-size="11">A8</text>
+  <!-- AND output to G1 -->
+  <line x1="120" y1="60" x2="200" y2="60" stroke="#a78bfa" stroke-width="1.2"/>
+  <line x1="200" y1="60" x2="200" y2="95" stroke="#a78bfa" stroke-width="1.2"/>
+
+  <!-- 74LS138 Main Chip -->
+  <rect x="160" y="95" width="180" height="280" rx="8" fill="#151820" stroke="#5b9aff" stroke-width="1.8"/>
+  <text x="250" y="125" text-anchor="middle" fill="#5b9aff" font-family="JetBrains Mono" font-size="15" font-weight="500">74LS138</text>
+
+  <!-- Enable pins -->
+  <text x="175" y="150" fill="#a78bfa" font-family="JetBrains Mono" font-size="11">G1</text>
+  <text x="175" y="170" fill="#a78bfa" font-family="JetBrains Mono" font-size="11">G2A</text>
+  <text x="175" y="190" fill="#a78bfa" font-family="JetBrains Mono" font-size="11">G2B</text>
+  <!-- G1 line -->
+  <line x1="160" y1="147" x2="130" y2="147" stroke="#a78bfa" stroke-width="1"/>
+  <line x1="130" y1="95" x2="130" y2="147" stroke="#a78bfa" stroke-width="1"/>
+  <line x1="130" y1="95" x2="200" y2="95" stroke="#a78bfa" stroke-width="1"/>
+  <text x="140" y="140" fill="#a78bfa" font-family="JetBrains Mono" font-size="9">(=1)</text>
+  <!-- G2A line -->
+  <line x1="160" y1="167" x2="100" y2="167" stroke="#22c55e" stroke-width="1"/>
+  <text x="60" y="171" fill="#22c55e" font-family="JetBrains Mono" font-size="11">A7</text>
+  <circle cx="157" cy="167" r="3" fill="none" stroke="#22c55e" stroke-width="1"/>
+  <text x="100" y="160" fill="#22c55e" font-family="JetBrains Mono" font-size="9">(=0)</text>
+  <!-- G2B line -->
+  <line x1="160" y1="187" x2="100" y2="187" stroke="#22c55e" stroke-width="1"/>
+  <text x="60" y="191" fill="#22c55e" font-family="JetBrains Mono" font-size="11">A6</text>
+  <circle cx="157" cy="187" r="3" fill="none" stroke="#22c55e" stroke-width="1"/>
+  <text x="100" y="180" fill="#22c55e" font-family="JetBrains Mono" font-size="9">(=0)</text>
+
+  <!-- Select pins -->
+  <line x1="160" y1="225" x2="100" y2="225" stroke="#f5a338" stroke-width="1.2"/>
+  <text x="60" y="229" fill="#f5a338" font-family="JetBrains Mono" font-size="11">A5</text>
+  <text x="175" y="229" fill="#f5a338" font-family="JetBrains Mono" font-size="11">C</text>
+  
+  <line x1="160" y1="250" x2="100" y2="250" stroke="#f5a338" stroke-width="1.2"/>
+  <text x="60" y="254" fill="#f5a338" font-family="JetBrains Mono" font-size="11">A4</text>
+  <text x="175" y="254" fill="#f5a338" font-family="JetBrains Mono" font-size="11">B</text>
+  
+  <line x1="160" y1="275" x2="100" y2="275" stroke="#f5a338" stroke-width="1.2"/>
+  <text x="60" y="279" fill="#f5a338" font-family="JetBrains Mono" font-size="11">A3</text>
+  <text x="175" y="279" fill="#f5a338" font-family="JetBrains Mono" font-size="11">A</text>
+
+  <!-- Output pins Y0~Y7 -->
+  <text x="305" y="150" fill="#5b9aff" font-family="JetBrains Mono" font-size="11" text-anchor="end">Y0</text>
+  <text x="305" y="175" fill="#5b9aff" font-family="JetBrains Mono" font-size="11" text-anchor="end">Y1</text>
+  <text x="305" y="200" fill="#5b9aff" font-family="JetBrains Mono" font-size="11" text-anchor="end">Y2</text>
+  <text x="305" y="225" fill="#5b9aff" font-family="JetBrains Mono" font-size="11" text-anchor="end">Y3</text>
+  <text x="305" y="250" fill="#5b9aff" font-family="JetBrains Mono" font-size="11" text-anchor="end">Y4</text>
+  <text x="305" y="275" fill="#5b9aff" font-family="JetBrains Mono" font-size="11" text-anchor="end">Y5</text>
+  <text x="305" y="300" fill="#5b9aff" font-family="JetBrains Mono" font-size="11" text-anchor="end">Y6</text>
+  <text x="305" y="325" fill="#5b9aff" font-family="JetBrains Mono" font-size="11" text-anchor="end">Y7</text>
+
+  <!-- Small circles on Y outputs (active low) -->
+  <circle cx="343" cy="147" r="3" fill="none" stroke="#5b9aff" stroke-width="1"/>
+  <circle cx="343" cy="172" r="3" fill="none" stroke="#5b9aff" stroke-width="1"/>
+  <circle cx="343" cy="197" r="3" fill="none" stroke="#5b9aff" stroke-width="1"/>
+  <circle cx="343" cy="222" r="3" fill="none" stroke="#5b9aff" stroke-width="1"/>
+  <circle cx="343" cy="247" r="3" fill="none" stroke="#5b9aff" stroke-width="1"/>
+  <circle cx="343" cy="272" r="3" fill="none" stroke="#5b9aff" stroke-width="1"/>
+  <circle cx="343" cy="297" r="3" fill="none" stroke="#5b9aff" stroke-width="1"/>
+  <circle cx="343" cy="322" r="3" fill="none" stroke="#5b9aff" stroke-width="1"/>
+
+  <!-- Output lines to chip boxes -->
+  <line x1="346" y1="147" x2="420" y2="147" stroke="#5b9aff" stroke-width="1"/>
+  <line x1="346" y1="172" x2="420" y2="172" stroke="#5b9aff" stroke-width="1"/>
+  <line x1="346" y1="197" x2="420" y2="197" stroke="#5b9aff" stroke-width="1"/>
+  <line x1="346" y1="222" x2="420" y2="222" stroke="#5b9aff" stroke-width="1"/>
+  <line x1="346" y1="247" x2="420" y2="247" stroke="#5b9aff" stroke-width="1"/>
+  <line x1="346" y1="272" x2="420" y2="272" stroke="#5b9aff" stroke-width="1"/>
+  <line x1="346" y1="297" x2="420" y2="297" stroke="#5b9aff" stroke-width="1"/>
+  <line x1="346" y1="322" x2="420" y2="322" stroke="#5b9aff" stroke-width="1"/>
+
+  <!-- Chip boxes with addresses -->
+  <rect x="420" y="134" width="210" height="26" rx="4" fill="#1b1f2b" stroke="#5b9aff" stroke-width=".8"/>
+  <text x="525" y="151" text-anchor="middle" fill="#5b9aff" font-family="JetBrains Mono" font-size="11">CS0# → 芯片0</text>
+  <text x="680" y="151" fill="#f5a338" font-family="JetBrains Mono" font-size="11" font-weight="500">300H-307H</text>
+
+  <rect x="420" y="159" width="210" height="26" rx="4" fill="#1b1f2b" stroke="#5b9aff" stroke-width=".8"/>
+  <text x="525" y="176" text-anchor="middle" fill="#5b9aff" font-family="JetBrains Mono" font-size="11">CS1# → 芯片1</text>
+  <text x="680" y="176" fill="#f5a338" font-family="JetBrains Mono" font-size="11" font-weight="500">308H-30FH</text>
+
+  <rect x="420" y="184" width="210" height="26" rx="4" fill="#1b1f2b" stroke="#5b9aff" stroke-width=".8"/>
+  <text x="525" y="201" text-anchor="middle" fill="#5b9aff" font-family="JetBrains Mono" font-size="11">CS2# → 芯片2</text>
+  <text x="680" y="201" fill="#f5a338" font-family="JetBrains Mono" font-size="11" font-weight="500">310H-317H</text>
+
+  <rect x="420" y="209" width="210" height="26" rx="4" fill="#1b1f2b" stroke="#5b9aff" stroke-width=".8"/>
+  <text x="525" y="226" text-anchor="middle" fill="#5b9aff" font-family="JetBrains Mono" font-size="11">CS3# → 芯片3</text>
+  <text x="680" y="226" fill="#f5a338" font-family="JetBrains Mono" font-size="11" font-weight="500">318H-31FH</text>
+
+  <rect x="420" y="234" width="210" height="26" rx="4" fill="#1b1f2b" stroke="#5b9aff" stroke-width=".8"/>
+  <text x="525" y="251" text-anchor="middle" fill="#5b9aff" font-family="JetBrains Mono" font-size="11">CS4# → 芯片4</text>
+  <text x="680" y="251" fill="#f5a338" font-family="JetBrains Mono" font-size="11" font-weight="500">320H-327H</text>
+
+  <rect x="420" y="259" width="210" height="26" rx="4" fill="#1b1f2b" stroke="#5b9aff" stroke-width=".8"/>
+  <text x="525" y="276" text-anchor="middle" fill="#5b9aff" font-family="JetBrains Mono" font-size="11">CS5# → 芯片5</text>
+  <text x="680" y="276" fill="#f5a338" font-family="JetBrains Mono" font-size="11" font-weight="500">328H-32FH</text>
+
+  <rect x="420" y="284" width="210" height="26" rx="4" fill="#1b1f2b" stroke="#5b9aff" stroke-width=".8"/>
+  <text x="525" y="301" text-anchor="middle" fill="#5b9aff" font-family="JetBrains Mono" font-size="11">CS6# → 芯片6</text>
+  <text x="680" y="301" fill="#f5a338" font-family="JetBrains Mono" font-size="11" font-weight="500">330H-337H</text>
+
+  <rect x="420" y="309" width="210" height="26" rx="4" fill="#1b1f2b" stroke="#5b9aff" stroke-width=".8"/>
+  <text x="525" y="326" text-anchor="middle" fill="#5b9aff" font-family="JetBrains Mono" font-size="11">CS7# → 芯片7</text>
+  <text x="680" y="326" fill="#f5a338" font-family="JetBrains Mono" font-size="11" font-weight="500">338H-33FH</text>
+
+  <!-- A2~A0 bus to all chips -->
+  <line x1="50" y1="340" x2="50" y2="400" stroke="#2dd4bf" stroke-width="2"/>
+  <text x="46" y="390" text-anchor="end" fill="#2dd4bf" font-family="JetBrains Mono" font-size="11">A2~A0</text>
+  <line x1="50" y1="400" x2="700" y2="400" stroke="#2dd4bf" stroke-width="2"/>
+  <text x="400" y="415" text-anchor="middle" fill="#2dd4bf" font-family="Noto Sans SC" font-size="10">A2、A1、A0 接每个芯片内部地址线（选择芯片内 8 个端口）</text>
+</svg>
+</div>
+
+<div class="step">
+<div class="step-title"><span class="num">4</span> 各芯片地址范围表</div>
+<table class="addr-table">
+  <thead><tr><th>74LS138 输出</th><th>A5 A4 A3</th><th>地址范围</th><th>地址范围(HEX)</th></tr></thead>
+  <tbody>
+    <tr><td>Y0</td><td>0 0 0</td><td>11 00 <b>000</b> 000 ~ 11 00 <b>000</b> 111</td><td class="hex">300H ~ 307H</td></tr>
+    <tr><td>Y1</td><td>0 0 1</td><td>11 00 <b>001</b> 000 ~ 11 00 <b>001</b> 111</td><td class="hex">308H ~ 30FH</td></tr>
+    <tr><td>Y2</td><td>0 1 0</td><td>11 00 <b>010</b> 000 ~ 11 00 <b>010</b> 111</td><td class="hex">310H ~ 317H</td></tr>
+    <tr><td>Y3</td><td>0 1 1</td><td>11 00 <b>011</b> 000 ~ 11 00 <b>011</b> 111</td><td class="hex">318H ~ 31FH</td></tr>
+    <tr><td>Y4</td><td>1 0 0</td><td>11 00 <b>100</b> 000 ~ 11 00 <b>100</b> 111</td><td class="hex">320H ~ 327H</td></tr>
+    <tr><td>Y5</td><td>1 0 1</td><td>11 00 <b>101</b> 000 ~ 11 00 <b>101</b> 111</td><td class="hex">328H ~ 32FH</td></tr>
+    <tr><td>Y6</td><td>1 1 0</td><td>11 00 <b>110</b> 000 ~ 11 00 <b>110</b> 111</td><td class="hex">330H ~ 337H</td></tr>
+    <tr><td>Y7</td><td>1 1 1</td><td>11 00 <b>111</b> 000 ~ 11 00 <b>111</b> 111</td><td class="hex">338H ~ 33FH</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="key-point">
+  <h4>解题要点</h4>
+  <p>
+    关键是把地址线分成三组：<b>低3位</b>（A2~A0）做芯片内部寻址，<b>中间3位</b>（A5~A3）做芯片选择接74LS138的CBA，<b>高位</b>（A9、A8、A7、A6）做使能控制。因为使能条件有4个（A9=1, A8=1, A7=0, A6=0），但74LS138只有3个使能端，所以用一个<b>与门</b>把 A9 和 A8 合并后接 G1。
+  </p>
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 习题13 -->
+<!-- ============================================================ -->
+<div class="problem">
+<div class="problem-header">
+  <span class="problem-num">习题 13</span>
+  <span class="problem-title">8255A 开关状态 → LED 显示</span>
+</div>
+
+<div class="question-box">
+8255A 的口地址为 <strong>80H~83H</strong>，A 口接 8 个开关 K7~K0，B 口接 8 个指示灯 LED7~LED0，用来显示开关的状态。当开关合上时相应的指示灯亮，断开时灯灭。试画出硬件连线图（含具体的译码电路），并编写实现这种功能的程序段。要求<strong>每隔 20 秒</strong>钟检一次，延时 20 秒的子程序名为 <strong>DELAY_20S</strong>。
+</div>
+
+<div class="step">
+<div class="step-title"><span class="num">1</span> 地址分析与控制字</div>
+<div class="explain">
+8255A 四个端口地址：<br>
+· <b>80H</b> → A 口（接开关，设为输入）<br>
+· <b>81H</b> → B 口（接 LED，设为输出）<br>
+· <b>82H</b> → C 口（不用）<br>
+· <b>83H</b> → 控制寄存器<br><br>
+控制字计算（方式 0）：<br>
+D7=<b>1</b>（模式设置）| D6D5=<b>00</b>（A组方式0）| D4=<b>1</b>（A口输入）| D3=<b>0</b>（C高输出）| D2=<b>0</b>（B组方式0）| D1=<b>0</b>（B口输出）| D0=<b>0</b>（C低输出）<br>
+控制字 = <b>10010000B = 90H</b>
+</div>
+</div>
+
+<div class="step">
+<div class="step-title"><span class="num">2</span> 地址译码电路分析</div>
+<div class="explain">
+80H = <b>1000 0000</b>B，83H = <b>1000 0011</b>B<br>
+固定位：A7=1，A6=0，A5=0，A4=0，A3=0，A2=0<br>
+变化位：A1、A0 → 接 8255A 的 A1、A0 选择内部端口<br><br>
+片选条件：当 A7=1 且 A6~A2 全为 0 时，选中 8255A。<br>
+可以用 <b>5 输入或非门 + A7</b> 实现，也可以用 74LS138 的某个输出。
+</div>
+</div>
+
+<div class="step">
+<div class="step-title"><span class="num">3</span> 硬件连线图</div>
+
+<svg class="circuit-svg" viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1L9 5L1 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </marker>
+  </defs>
+
+  <!-- CPU -->
+  <rect x="20" y="80" width="80" height="250" rx="8" fill="#151820" stroke="#5b9aff" stroke-width="1.5"/>
+  <text x="60" y="115" text-anchor="middle" fill="#5b9aff" font-family="JetBrains Mono" font-size="14" font-weight="500">CPU</text>
+  <text x="60" y="135" text-anchor="middle" fill="#7e8399" font-family="Noto Sans SC" font-size="10">8086</text>
+
+  <!-- Bus lines from CPU -->
+  <line x1="100" y1="170" x2="160" y2="170" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="125" y="162" fill="#3b82f6" font-family="JetBrains Mono" font-size="10">D0-D7</text>
+  <line x1="100" y1="220" x2="160" y2="220" stroke="#a78bfa" stroke-width="1.2"/>
+  <text x="125" y="212" fill="#a78bfa" font-family="JetBrains Mono" font-size="10">A0-A7</text>
+  <line x1="100" y1="260" x2="160" y2="260" stroke="#f5a338" stroke-width="1.2"/>
+  <text x="125" y="252" fill="#f5a338" font-family="JetBrains Mono" font-size="10">IOW#</text>
+  <line x1="100" y1="290" x2="160" y2="290" stroke="#22c55e" stroke-width="1.2"/>
+  <text x="125" y="282" fill="#22c55e" font-family="JetBrains Mono" font-size="10">IOR#</text>
+
+  <!-- Address Decode -->
+  <rect x="160" y="360" width="120" height="60" rx="6" fill="#151820" stroke="#a78bfa" stroke-width="1.2"/>
+  <text x="220" y="387" text-anchor="middle" fill="#a78bfa" font-family="JetBrains Mono" font-size="11" font-weight="500">地址译码</text>
+  <text x="220" y="407" text-anchor="middle" fill="#7e8399" font-family="Noto Sans SC" font-size="9">A7=1, A6~A2=0</text>
+  <!-- Address to decode -->
+  <line x1="180" y1="220" x2="180" y2="360" stroke="#a78bfa" stroke-width="1"/>
+  <text x="188" y="350" fill="#a78bfa" font-family="JetBrains Mono" font-size="9">A2~A7</text>
+  <!-- Decode output to 8255A CS -->
+  <line x1="280" y1="390" x2="340" y2="390" stroke="#a78bfa" stroke-width="1.2"/>
+  <line x1="340" y1="390" x2="340" y2="320" stroke="#a78bfa" stroke-width="1.2"/>
+  <line x1="340" y1="320" x2="310" y2="320" stroke="#a78bfa" stroke-width="1.2"/>
+  <text x="315" y="345" fill="#a78bfa" font-family="JetBrains Mono" font-size="9">CS#</text>
+
+  <!-- 8255A -->
+  <rect x="200" y="130" width="160" height="200" rx="8" fill="#151820" stroke="#5b9aff" stroke-width="1.8"/>
+  <text x="280" y="160" text-anchor="middle" fill="#5b9aff" font-family="JetBrains Mono" font-size="15" font-weight="500">8255A</text>
+  <!-- Port labels inside -->
+  <text x="215" y="188" fill="#7e8399" font-family="JetBrains Mono" font-size="10">D0-D7</text>
+  <text x="215" y="210" fill="#7e8399" font-family="JetBrains Mono" font-size="10">A0,A1</text>
+  <text x="215" y="232" fill="#7e8399" font-family="JetBrains Mono" font-size="10">RD#</text>
+  <text x="215" y="254" fill="#7e8399" font-family="JetBrains Mono" font-size="10">WR#</text>
+  <text x="215" y="276" fill="#7e8399" font-family="JetBrains Mono" font-size="10">CS#</text>
+  <!-- Right side ports -->
+  <text x="340" y="188" text-anchor="end" fill="#22c55e" font-family="JetBrains Mono" font-size="10">PA0-7</text>
+  <text x="340" y="245" text-anchor="end" fill="#ef4444" font-family="JetBrains Mono" font-size="10">PB0-7</text>
+
+  <!-- Data bus to 8255A -->
+  <line x1="160" y1="170" x2="200" y2="185" stroke="#3b82f6" stroke-width="2"/>
+  <!-- A0,A1 to 8255A -->
+  <line x1="160" y1="220" x2="200" y2="207" stroke="#a78bfa" stroke-width="1"/>
+  <!-- IOR to RD -->
+  <line x1="160" y1="290" x2="200" y2="229" stroke="#22c55e" stroke-width="1"/>
+  <!-- IOW to WR -->
+  <line x1="160" y1="260" x2="200" y2="251" stroke="#f5a338" stroke-width="1"/>
+
+  <!-- Switches (right side, connected to PA) -->
+  <line x1="360" y1="185" x2="430" y2="185" stroke="#22c55e" stroke-width="1.5"/>
+  <rect x="430" y="150" width="120" height="80" rx="10" fill="#151820" stroke="#22c55e" stroke-width="1.2"/>
+  <text x="490" y="180" text-anchor="middle" fill="#22c55e" font-family="JetBrains Mono" font-size="13" font-weight="500">开关 K7~K0</text>
+  <text x="490" y="200" text-anchor="middle" fill="#7e8399" font-family="Noto Sans SC" font-size="10">8个开关（输入）</text>
+  <text x="490" y="218" text-anchor="middle" fill="#7e8399" font-family="Noto Sans SC" font-size="9">合上=1，断开=0</text>
+
+  <!-- LEDs (right side, connected to PB) -->
+  <line x1="360" y1="242" x2="430" y2="242" stroke="#ef4444" stroke-width="1.5"/>
+  <rect x="430" y="212" width="120" height="70" rx="10" fill="#151820" stroke="#ef4444" stroke-width="1.2"/>
+  <text x="490" y="240" text-anchor="middle" fill="#ef4444" font-family="JetBrains Mono" font-size="13" font-weight="500">LED7~LED0</text>
+  <text x="490" y="260" text-anchor="middle" fill="#7e8399" font-family="Noto Sans SC" font-size="10">8个指示灯（输出）</text>
+  <text x="490" y="272" text-anchor="middle" fill="#7e8399" font-family="Noto Sans SC" font-size="9">高电平=亮</text>
+
+  <!-- Legend -->
+  <text x="430" y="340" fill="#7e8399" font-family="Noto Sans SC" font-size="10">端口地址：</text>
+  <text x="430" y="358" fill="#f5a338" font-family="JetBrains Mono" font-size="10">A口=80H  B口=81H</text>
+  <text x="430" y="376" fill="#f5a338" font-family="JetBrains Mono" font-size="10">C口=82H  控制=83H</text>
+
+  <!-- Address decode detail -->
+  <text x="160" y="450" fill="#7e8399" font-family="Noto Sans SC" font-size="10">译码逻辑：CS# = NOT(A7 · A6' · A5' · A4' · A3' · A2')</text>
+  <text x="160" y="470" fill="#7e8399" font-family="Noto Sans SC" font-size="10">可用5输入与非门+A7实现，或用74LS138的Y0输出</text>
+</svg>
+</div>
+
+<div class="step">
+<div class="step-title"><span class="num">4</span> 控制程序</div>
+
+<div class="flow-row">
+  <div class="flow-box">初始化8255A<small>控制字=90H</small></div>
+  <span class="flow-arr">→</span>
+  <div class="flow-box">读A口开关<small>IN AL, 80H</small></div>
+  <span class="flow-arr">→</span>
+  <div class="flow-box">写B口LED<small>OUT 81H, AL</small></div>
+  <span class="flow-arr">→</span>
+  <div class="flow-box">延时20秒<small>CALL DELAY_20S</small></div>
+  <span class="flow-arr">↻</span>
+</div>
+
+<div class="code-block"><span class="cmt">; ==========================================</span>
+<span class="cmt">; 习题13：开关状态 → LED显示</span>
+<span class="cmt">; 8255A地址：80H(A口) 81H(B口) 83H(控制)</span>
+<span class="cmt">; A口=输入(开关)  B口=输出(LED)</span>
+<span class="cmt">; ==========================================</span>
+
+<span class="dir">CODE SEGMENT</span>
+    <span class="dir">ASSUME</span> <span class="reg">CS</span>:CODE
+
+<span class="lbl">START:</span>
+    <span class="cmt">; 初始化8255A</span>
+    <span class="kw">MOV</span>  <span class="reg">DX</span>, <span class="num">83H</span>          <span class="cmt">; 控制寄存器地址</span>
+    <span class="kw">MOV</span>  <span class="reg">AL</span>, <span class="num">90H</span>          <span class="cmt">; 控制字: A口输入, B口输出, 方式0</span>
+    <span class="kw">OUT</span>  <span class="reg">DX</span>, <span class="reg">AL</span>           <span class="cmt">; 写入控制字</span>
+
+<span class="lbl">AGAIN:</span>
+    <span class="cmt">; 第1步：读A口，获取开关状态</span>
+    <span class="kw">MOV</span>  <span class="reg">DX</span>, <span class="num">80H</span>          <span class="cmt">; A口地址</span>
+    <span class="kw">IN</span>   <span class="reg">AL</span>, <span class="reg">DX</span>           <span class="cmt">; 读入8个开关的状态</span>
+
+    <span class="cmt">; 第2步：写B口，控制LED</span>
+    <span class="kw">MOV</span>  <span class="reg">DX</span>, <span class="num">81H</span>          <span class="cmt">; B口地址</span>
+    <span class="kw">OUT</span>  <span class="reg">DX</span>, <span class="reg">AL</span>           <span class="cmt">; 开关状态直接输出到LED</span>
+                            <span class="cmt">; 开关合上→对应位=1→LED亮</span>
+                            <span class="cmt">; 开关断开→对应位=0→LED灭</span>
+
+    <span class="cmt">; 第3步：延时20秒</span>
+    <span class="kw">CALL</span> <span class="lbl">DELAY_20S</span>       <span class="cmt">; 调用延时子程序</span>
+
+    <span class="cmt">; 循环</span>
+    <span class="kw">JMP</span>  <span class="lbl">AGAIN</span>
+
+<span class="cmt">; ------ 延时20秒子程序 ------</span>
+<span class="lbl">DELAY_20S</span> <span class="dir">PROC</span>
+    <span class="kw">PUSH</span> <span class="reg">CX</span>
+    <span class="kw">PUSH</span> <span class="reg">BX</span>
+    <span class="kw">MOV</span>  <span class="reg">BX</span>, <span class="num">2000</span>        <span class="cmt">; 外层循环次数(需根据CPU调整)</span>
+<span class="lbl">DLY1:</span>
+    <span class="kw">MOV</span>  <span class="reg">CX</span>, <span class="num">0FFFFH</span>      <span class="cmt">; 内层循环</span>
+<span class="lbl">DLY2:</span>
+    <span class="kw">LOOP</span> <span class="lbl">DLY2</span>
+    <span class="kw">DEC</span>  <span class="reg">BX</span>
+    <span class="kw">JNZ</span>  <span class="lbl">DLY1</span>
+    <span class="kw">POP</span>  <span class="reg">BX</span>
+    <span class="kw">POP</span>  <span class="reg">CX</span>
+    <span class="kw">RET</span>
+<span class="lbl">DELAY_20S</span> <span class="dir">ENDP</span>
+
+<span class="dir">CODE ENDS</span>
+    <span class="dir">END</span> <span class="lbl">START</span></div>
+</div>
+
+<div class="key-point">
+  <h4>程序思路</h4>
+  <p>这道题非常简单：A口读开关 → 直接写B口LED。开关合上对应位为1，LED高电平点亮，所以<b>不需要任何数据转换</b>，直接搬运即可。每次搬运后延时20秒再重复。</p>
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 习题14 -->
+<!-- ============================================================ -->
+<div class="problem">
+<div class="problem-header">
+  <span class="problem-num">习题 14</span>
+  <span class="problem-title">8255A 开关状态 → 7段数码管显示 0~F</span>
+</div>
+
+<div class="question-box">
+设 8255A 的口地址为 <strong>60H~63H</strong>，A 口接 4 个开关 K3~K0，B 口接一个七段 LED 显示器，用来显示 4 个开关所拨通的十六进制数字 0~F。开关都合上时，显示 0；都断开时显示 F。每隔 <strong>20 秒</strong>钟检测一次，七段 LED 显示器采用<strong>共阳极</strong>接法。试画出硬件连线图（不用画具体的译码电路），并编写相关的程序。（提示：参考图 6.19）
+</div>
+
+<div class="step">
+<div class="step-title"><span class="num">1</span> 分析与控制字</div>
+<div class="explain">
+8255A 端口地址：<br>
+· <b>60H</b> → A 口（接开关 K3~K0，输入）<br>
+· <b>61H</b> → B 口（接7段数码管，输出）<br>
+· <b>62H</b> → C 口（不用）<br>
+· <b>63H</b> → 控制寄存器<br><br>
+控制字同上：<b>90H</b>（A口输入，B口输出，方式0）<br><br>
+<b>开关逻辑：</b>开关带上拉电阻接+5V，合上接地。<br>
+· 开关合上 → 引脚读到 0 → 全部合上 = 0000 → 显示 "0"<br>
+· 开关断开 → 引脚读到 1 → 全部断开 = 1111 → 显示 "F"<br>
+读到的4位值<b>直接就是</b>要显示的十六进制数字，不需要取反。
+</div>
+</div>
+
+<div class="step">
+<div class="step-title"><span class="num">2</span> 硬件连线图</div>
+
+<svg class="circuit-svg" viewBox="0 0 800 480" xmlns="http://www.w3.org/2000/svg">
+  <!-- CPU -->
+  <rect x="20" y="100" width="75" height="200" rx="8" fill="#151820" stroke="#5b9aff" stroke-width="1.5"/>
+  <text x="57" y="130" text-anchor="middle" fill="#5b9aff" font-family="JetBrains Mono" font-size="13" font-weight="500">CPU</text>
+
+  <!-- Bus lines -->
+  <line x1="95" y1="170" x2="170" y2="170" stroke="#3b82f6" stroke-width="2.5"/>
+  <text x="128" y="162" fill="#3b82f6" font-family="JetBrains Mono" font-size="9">D0-D7</text>
+  <line x1="95" y1="210" x2="170" y2="210" stroke="#a78bfa" stroke-width="1.2"/>
+  <text x="128" y="202" fill="#a78bfa" font-family="JetBrains Mono" font-size="9">A0,A1</text>
+  <line x1="95" y1="240" x2="170" y2="240" stroke="#f5a338" stroke-width="1"/>
+  <text x="128" y="234" fill="#f5a338" font-family="JetBrains Mono" font-size="9">WR#</text>
+  <line x1="95" y1="265" x2="170" y2="265" stroke="#22c55e" stroke-width="1"/>
+  <text x="128" y="259" fill="#22c55e" font-family="JetBrains Mono" font-size="9">RD#</text>
+
+  <!-- 8255A -->
+  <rect x="170" y="110" width="170" height="220" rx="8" fill="#151820" stroke="#5b9aff" stroke-width="1.8"/>
+  <text x="255" y="140" text-anchor="middle" fill="#5b9aff" font-family="JetBrains Mono" font-size="15" font-weight="500">8255A</text>
+  <text x="255" y="158" text-anchor="middle" fill="#7e8399" font-family="JetBrains Mono" font-size="10">60H~63H</text>
+  <!-- Internal labels -->
+  <text x="185" y="188" fill="#7e8399" font-family="JetBrains Mono" font-size="10">D0-7</text>
+  <text x="185" y="213" fill="#7e8399" font-family="JetBrains Mono" font-size="10">A0,A1</text>
+  <text x="185" y="238" fill="#7e8399" font-family="JetBrains Mono" font-size="10">WR#</text>
+  <text x="185" y="263" fill="#7e8399" font-family="JetBrains Mono" font-size="10">RD#</text>
+  <text x="185" y="288" fill="#7e8399" font-family="JetBrains Mono" font-size="10">CS#</text>
+  
+  <!-- PA, PB on right -->
+  <text x="322" y="188" text-anchor="end" fill="#22c55e" font-family="JetBrains Mono" font-size="10">PA0-3</text>
+  <text x="322" y="250" text-anchor="end" fill="#ef4444" font-family="JetBrains Mono" font-size="10">PB0-6</text>
+
+  <!-- CS from decode -->
+  <line x1="170" y1="285" x2="130" y2="285" stroke="#a78bfa" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="110" y="289" fill="#a78bfa" font-family="JetBrains Mono" font-size="9" text-anchor="end">CS#</text>
+  <text x="110" y="305" fill="#7e8399" font-family="Noto Sans SC" font-size="8" text-anchor="end">(译码产生)</text>
+
+  <!-- ===== Switches ===== -->
+  <line x1="340" y1="185" x2="410" y2="185" stroke="#22c55e" stroke-width="1.5"/>
+  <rect x="410" y="130" width="160" height="120" rx="10" fill="#151820" stroke="#22c55e" stroke-width="1.2"/>
+  <text x="490" y="160" text-anchor="middle" fill="#22c55e" font-family="JetBrains Mono" font-size="13" font-weight="500">开关 K3~K0</text>
+  <text x="490" y="180" text-anchor="middle" fill="#7e8399" font-family="Noto Sans SC" font-size="10">4个开关（A口输入）</text>
+  
+  <!-- Switch circuit detail -->
+  <text x="490" y="202" text-anchor="middle" fill="#7e8399" font-family="Noto Sans SC" font-size="9">上拉电阻接+5V</text>
+  <text x="490" y="218" text-anchor="middle" fill="#22c55e" font-family="Noto Sans SC" font-size="9">合上→接GND→读0</text>
+  <text x="490" y="234" text-anchor="middle" fill="#ef4444" font-family="Noto Sans SC" font-size="9">断开→上拉→读1</text>
+
+  <!-- ===== 7-Segment Display ===== -->
+  <line x1="340" y1="247" x2="410" y2="247" stroke="#ef4444" stroke-width="1.5"/>
+  <rect x="410" y="260" width="160" height="140" rx="12" fill="#151820" stroke="#ef4444" stroke-width="1.2"/>
+  <text x="490" y="290" text-anchor="middle" fill="#ef4444" font-family="JetBrains Mono" font-size="12" font-weight="500">7段数码管</text>
+  <text x="490" y="310" text-anchor="middle" fill="#7e8399" font-family="Noto Sans SC" font-size="10">共阳极（B口输出）</text>
+  
+  <!-- 7-seg drawing -->
+  <g transform="translate(462,318)">
+    <line x1="8" y1="2" x2="48" y2="2" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="50" y1="4" x2="50" y2="30" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="50" y1="34" x2="50" y2="60" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="8" y1="62" x2="48" y2="62" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="6" y1="34" x2="6" y2="60" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="6" y1="4" x2="6" y2="30" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="8" y1="32" x2="48" y2="32" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
+  </g>
+  <text x="490" y="398" text-anchor="middle" fill="#7e8399" font-family="JetBrains Mono" font-size="9">公共端接VCC</text>
+
+  <!-- Connection labels -->
+  <text x="370" y="178" fill="#22c55e" font-family="JetBrains Mono" font-size="9">PA0→K0</text>
+  <text x="370" y="192" fill="#22c55e" font-family="JetBrains Mono" font-size="9">PA3→K3</text>
+  <text x="362" y="240" fill="#ef4444" font-family="JetBrains Mono" font-size="9">PB0→a段</text>
+  <text x="362" y="255" fill="#ef4444" font-family="JetBrains Mono" font-size="9">PB6→g段</text>
+
+  <!-- Address info -->
+  <text x="255" y="370" text-anchor="middle" fill="#f5a338" font-family="JetBrains Mono" font-size="10">A口=60H B口=61H</text>
+  <text x="255" y="390" text-anchor="middle" fill="#f5a338" font-family="JetBrains Mono" font-size="10">C口=62H 控制=63H</text>
+
+  <!-- Note -->
+  <rect x="40" y="420" width="540" height="40" rx="6" fill="rgba(91,154,255,.06)" stroke="rgba(91,154,255,.15)" stroke-width="1"/>
+  <text x="310" y="445" text-anchor="middle" fill="#7e8399" font-family="Noto Sans SC" font-size="10">注：共阳极数码管公共端接VCC，PB输出低电平(0)时对应段点亮</text>
+</svg>
+</div>
+
+<div class="step">
+<div class="step-title"><span class="num">3</span> 共阳极段码表</div>
+<div class="explain">共阳极：输出 <b>0=亮</b>，1=灭。段码对应 bit6~bit0 = g f e d c b a</div>
+
+<table class="seg-table">
+  <thead><tr><th>开关K3K2K1K0</th><th>显示</th><th>g</th><th>f</th><th>e</th><th>d</th><th>c</th><th>b</th><th>a</th><th>段码</th></tr></thead>
+  <tbody>
+    <tr><td>0000</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="hex">40H</td></tr>
+    <tr><td>0001</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td class="hex">79H</td></tr>
+    <tr><td>0010</td><td>2</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td class="hex">24H</td></tr>
+    <tr><td>0011</td><td>3</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="hex">30H</td></tr>
+    <tr><td>0100</td><td>4</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td class="hex">19H</td></tr>
+    <tr><td>0101</td><td>5</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td class="hex">12H</td></tr>
+    <tr><td>0110</td><td>6</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td class="hex">02H</td></tr>
+    <tr><td>0111</td><td>7</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td class="hex">78H</td></tr>
+    <tr><td>1000</td><td>8</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="hex">00H</td></tr>
+    <tr><td>1001</td><td>9</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="hex">10H</td></tr>
+    <tr><td>1010</td><td>A</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td class="hex">08H</td></tr>
+    <tr><td>1011</td><td>B</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td class="hex">03H</td></tr>
+    <tr><td>1100</td><td>C</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td class="hex">46H</td></tr>
+    <tr><td>1101</td><td>D</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td class="hex">21H</td></tr>
+    <tr><td>1110</td><td>E</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td class="hex">06H</td></tr>
+    <tr><td>1111</td><td>F</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="hex">0EH</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="step">
+<div class="step-title"><span class="num">4</span> 控制程序</div>
+
+<div class="flow-row">
+  <div class="flow-box">初始化8255A<small>控制字=90H</small></div>
+  <span class="flow-arr">→</span>
+  <div class="flow-box">读A口开关<small>IN AL, 60H</small></div>
+  <span class="flow-arr">→</span>
+  <div class="flow-box">取低4位<small>AND AL,0FH</small></div>
+  <span class="flow-arr">→</span>
+  <div class="flow-box">查段码表<small>XLAT</small></div>
+  <span class="flow-arr">→</span>
+  <div class="flow-box">写B口显示<small>OUT 61H,AL</small></div>
+  <span class="flow-arr">→</span>
+  <div class="flow-box">延时20s<small>DELAY</small></div>
+  <span class="flow-arr">↻</span>
+</div>
+
+<div class="code-block"><span class="cmt">; ==========================================</span>
+<span class="cmt">; 习题14：开关状态 → 7段数码管显示 0~F</span>
+<span class="cmt">; 8255A地址：60H(A口) 61H(B口) 63H(控制)</span>
+<span class="cmt">; A口=输入(4个开关)  B口=输出(共阳极数码管)</span>
+<span class="cmt">; ==========================================</span>
+
+<span class="dir">DATA SEGMENT</span>
+    <span class="cmt">; 共阳极7段数码管段码表 (0~F)</span>
+    <span class="cmt">; 对应关系: bit6~bit0 = g f e d c b a</span>
+    <span class="cmt">; 共阳极: 0=亮, 1=灭</span>
+    <span class="lbl">TABLE</span>  <span class="dir">DB</span>  <span class="num">40H</span>, <span class="num">79H</span>, <span class="num">24H</span>, <span class="num">30H</span>  <span class="cmt">; 0, 1, 2, 3</span>
+           <span class="dir">DB</span>  <span class="num">19H</span>, <span class="num">12H</span>, <span class="num">02H</span>, <span class="num">78H</span>  <span class="cmt">; 4, 5, 6, 7</span>
+           <span class="dir">DB</span>  <span class="num">00H</span>, <span class="num">10H</span>, <span class="num">08H</span>, <span class="num">03H</span>  <span class="cmt">; 8, 9, A, B</span>
+           <span class="dir">DB</span>  <span class="num">46H</span>, <span class="num">21H</span>, <span class="num">06H</span>, <span class="num">0EH</span>  <span class="cmt">; C, D, E, F</span>
+<span class="dir">DATA ENDS</span>
+
+<span class="dir">CODE SEGMENT</span>
+    <span class="dir">ASSUME</span> <span class="reg">CS</span>:CODE, <span class="reg">DS</span>:DATA
+
+<span class="lbl">START:</span>
+    <span class="kw">MOV</span>  <span class="reg">AX</span>, DATA
+    <span class="kw">MOV</span>  <span class="reg">DS</span>, <span class="reg">AX</span>
+
+    <span class="cmt">; 初始化8255A</span>
+    <span class="kw">MOV</span>  <span class="reg">DX</span>, <span class="num">63H</span>          <span class="cmt">; 控制寄存器地址</span>
+    <span class="kw">MOV</span>  <span class="reg">AL</span>, <span class="num">90H</span>          <span class="cmt">; 控制字: A口输入, B口输出, 方式0</span>
+    <span class="kw">OUT</span>  <span class="reg">DX</span>, <span class="reg">AL</span>           <span class="cmt">; 写入控制字</span>
+
+<span class="lbl">LOOP1:</span>
+    <span class="cmt">; 第1步: 读A口, 获取4个开关状态</span>
+    <span class="kw">MOV</span>  <span class="reg">DX</span>, <span class="num">60H</span>          <span class="cmt">; A口地址</span>
+    <span class="kw">IN</span>   <span class="reg">AL</span>, <span class="reg">DX</span>           <span class="cmt">; 读开关K3~K0</span>
+
+    <span class="cmt">; 第2步: 屏蔽高4位, 只保留K3~K0</span>
+    <span class="kw">AND</span>  <span class="reg">AL</span>, <span class="num">0FH</span>          <span class="cmt">; AL = 0000 xxxx (x=开关状态)</span>
+
+    <span class="cmt">; 第3步: 查段码表</span>
+    <span class="kw">MOV</span>  <span class="reg">BX</span>, <span class="dir">OFFSET</span> <span class="lbl">TABLE</span>  <span class="cmt">; BX指向段码表</span>
+    <span class="kw">XLAT</span>                    <span class="cmt">; AL = DS:[BX+AL], 查表得段码</span>
+
+    <span class="cmt">; 第4步: 输出段码到B口, 驱动数码管</span>
+    <span class="kw">MOV</span>  <span class="reg">DX</span>, <span class="num">61H</span>          <span class="cmt">; B口地址</span>
+    <span class="kw">OUT</span>  <span class="reg">DX</span>, <span class="reg">AL</span>           <span class="cmt">; 段码送到数码管</span>
+
+    <span class="cmt">; 第5步: 延时20秒</span>
+    <span class="kw">CALL</span> <span class="lbl">DELAY</span>           <span class="cmt">; 延时子程序</span>
+
+    <span class="cmt">; 循环</span>
+    <span class="kw">JMP</span>  <span class="lbl">LOOP1</span>
+
+<span class="cmt">; ------ 延时子程序 ------</span>
+<span class="lbl">DELAY</span> <span class="dir">PROC</span>
+    <span class="kw">PUSH</span> <span class="reg">CX</span>
+    <span class="kw">PUSH</span> <span class="reg">BX</span>
+    <span class="kw">MOV</span>  <span class="reg">BX</span>, <span class="num">2000</span>
+<span class="lbl">D1:</span> <span class="kw">MOV</span>  <span class="reg">CX</span>, <span class="num">0FFFFH</span>
+<span class="lbl">D2:</span> <span class="kw">LOOP</span> <span class="lbl">D2</span>
+    <span class="kw">DEC</span>  <span class="reg">BX</span>
+    <span class="kw">JNZ</span>  <span class="lbl">D1</span>
+    <span class="kw">POP</span>  <span class="reg">BX</span>
+    <span class="kw">POP</span>  <span class="reg">CX</span>
+    <span class="kw">RET</span>
+<span class="lbl">DELAY</span> <span class="dir">ENDP</span>
+
+<span class="dir">CODE ENDS</span>
+    <span class="dir">END</span> <span class="lbl">START</span></div>
+</div>
+
+<div class="key-point">
+  <h4>习题13 vs 习题14 对比</h4>
+  <p>
+    <b>习题13</b>（简单）：开关状态直接搬到LED，不需要查表。读A口 → 写B口，一行代码搞定核心逻辑。<br><br>
+    <b>习题14</b>（稍复杂）：开关状态要转换成段码才能驱动数码管，需要<b>查表</b>。多了 AND 屏蔽 + XLAT 查表两步。<br><br>
+    两题的 8255A 控制字都是 <b>90H</b>（A口输入 + B口输出 + 方式0），编程结构一样：初始化 → 读A口 → 处理 → 写B口 → 延时 → 循环。
+  </p>
+</div>
+</div>
+
+<!-- Footer -->
+<div style="text-align:center;color:var(--text2);font-size:.8rem;margin-top:2rem;padding:1rem;border-top:1px solid var(--border)">
+  接口技术作业 · 习题 5、13、14 · 完整解答
+</div>
+
+</div>
+</body>
+</html>
