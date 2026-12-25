@@ -1,14 +1,44 @@
+<div align="center">
+
 # 信息论基础
 
-- **所属学期**：大三上（第 5 学期）
-- **课程类别**：专业核心必修（2.5 学分）
-- **仓库内文件**：11 个（19.5 MB）
+熵、信道容量与信源/信道编码
 
-## 超大文件直链（GitHub Releases）
+![Term](https://img.shields.io/badge/Term-Year3-Term1-0F172A?style=flat-square&labelColor=0284C7)
+![Type](https://img.shields.io/badge/Credits-2.5-0F172A?style=flat-square&labelColor=0369A1)
+![Files](https://img.shields.io/badge/Files-11-0F172A?style=flat-square&labelColor=1D4ED8)
 
-以下文件超过 45 MB，已托管至仓库 Release [`v1.0-large-files`](https://github.com/wensikai439/whu-eis-open-source/releases/tag/v1.0-large-files)，点击即可直接下载：
+[返回 05-大三上](../README.md) · [返回仓库首页](../../README.md)
 
-- [`信息论与编码.pdf`](https://github.com/wensikai439/whu-eis-open-source/releases/download/v1.0-large-files/S05_InfoTheory_01.pdf)（46.0 MB）
+</div>
 
 ---
-<sub>部分资料整理自历届学长学姐分享；如有原作者可以联系到，我们将及时补充署名。</sub>
+
+**快速跳转**：[`02-历年真题`](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/)（7） · [`03-笔记与习题`](./03-%E7%AC%94%E8%AE%B0%E4%B8%8E%E4%B9%A0%E9%A2%98/)（4）
+
+## 超大文件直链（> 45 MB · GitHub Releases）
+
+| 文件名 | 大小 | 下载 |
+| :--- | :---: | :--- |
+| `信息论与编码.pdf` | 46.0 MB | [Release 一键下载](https://github.com/wensikai439/whu-eis-open-source/releases/download/v1.0-large-files/S05_InfoTheory_01.pdf) |
+
+## 目录内文件速览
+
+### 02-历年真题（期中/期末真题）
+
+- 📄 [2022年信息论期末试卷.docx](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/2022%E5%B9%B4%E4%BF%A1%E6%81%AF%E8%AE%BA%E6%9C%9F%E6%9C%AB%E8%AF%95%E5%8D%B7.docx)（0.5 MB）
+- 📄 [作业题目.pdf](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/%E4%BD%9C%E4%B8%9A%E9%A2%98%E7%9B%AE.pdf)（1.3 MB）
+- 📄 [信息论1试卷与答案.pdf](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/%E4%BF%A1%E6%81%AF%E8%AE%BA1%E8%AF%95%E5%8D%B7%E4%B8%8E%E7%AD%94%E6%A1%88.pdf)（0.5 MB）
+- 📄 [信息论与编码-往年题.pdf](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/%E4%BF%A1%E6%81%AF%E8%AE%BA%E4%B8%8E%E7%BC%96%E7%A0%81-%E5%BE%80%E5%B9%B4%E9%A2%98.pdf)（4.4 MB）
+- 📄 [信息论与编码理论试卷.pdf](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/%E4%BF%A1%E6%81%AF%E8%AE%BA%E4%B8%8E%E7%BC%96%E7%A0%81%E7%90%86%E8%AE%BA%E8%AF%95%E5%8D%B7.pdf)（1.3 MB）
+- 📄 [信息论基础2020年期末试卷.pdf](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/%E4%BF%A1%E6%81%AF%E8%AE%BA%E5%9F%BA%E7%A1%802020%E5%B9%B4%E6%9C%9F%E6%9C%AB%E8%AF%95%E5%8D%B7.pdf)（0.7 MB）
+- 📄 [武汉大学信息论与编码2018-2019试卷.doc](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/%E6%AD%A6%E6%B1%89%E5%A4%A7%E5%AD%A6%E4%BF%A1%E6%81%AF%E8%AE%BA%E4%B8%8E%E7%BC%96%E7%A0%812018-2019%E8%AF%95%E5%8D%B7.doc)（3.0 MB）
+### 03-笔记与习题（复习笔记与题解）
+
+- 📄 [《信息论》—基础理论与应用(傅祖芸)课后答案.pdf](./03-%E7%AC%94%E8%AE%B0%E4%B8%8E%E4%B9%A0%E9%A2%98/%E3%80%8A%E4%BF%A1%E6%81%AF%E8%AE%BA%E3%80%8B%E2%80%94%E5%9F%BA%E7%A1%80%E7%90%86%E8%AE%BA%E4%B8%8E%E5%BA%94%E7%94%A8%28%E5%82%85%E7%A5%96%E8%8A%B8%29%E8%AF%BE%E5%90%8E%E7%AD%94%E6%A1%88.pdf)（1.1 MB）
+- 📄 [《信息论与编码》第5章习题解答.pdf](./03-%E7%AC%94%E8%AE%B0%E4%B8%8E%E4%B9%A0%E9%A2%98/%E3%80%8A%E4%BF%A1%E6%81%AF%E8%AE%BA%E4%B8%8E%E7%BC%96%E7%A0%81%E3%80%8B%E7%AC%AC5%E7%AB%A0%E4%B9%A0%E9%A2%98%E8%A7%A3%E7%AD%94.pdf)（1.1 MB）
+- 📄 [信息论.zip](./03-%E7%AC%94%E8%AE%B0%E4%B8%8E%E4%B9%A0%E9%A2%98/%E4%BF%A1%E6%81%AF%E8%AE%BA.zip)（4.5 MB）
+- 📄 [信息论与编码（傅祖芸）答案.pdf](./03-%E7%AC%94%E8%AE%B0%E4%B8%8E%E4%B9%A0%E9%A2%98/%E4%BF%A1%E6%81%AF%E8%AE%BA%E4%B8%8E%E7%BC%96%E7%A0%81%EF%BC%88%E5%82%85%E7%A5%96%E8%8A%B8%EF%BC%89%E7%AD%94%E6%A1%88.pdf)（1.0 MB）
+
+---
+<sub>部分资料整理自历届武大电信院学长学姐与课程群分享；如果能联系到原作者，我们将第一时间补充署名。</sub>
