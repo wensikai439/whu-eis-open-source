@@ -1,0 +1,29 @@
+#include<stdio.h>
+void main()
+{
+	int a,b,i,min,max;
+	printf("请输入两个数:");
+	scanf("%d%d",&a,&b);
+	if(a>b)
+	{
+		min=b;
+		max=a;
+	}
+	else
+	{
+		min=a;
+		max=b;
+	}//求出最大值最小值
+	for(i=max;i<a*b;i++)
+		if(i%a==0&&i%b==0)
+		{
+			printf("最小公倍数为:%d\n",i);
+			break;
+		}//求最小公倍数
+	for(i=min;i>1;i--)
+		if(a%i==0&&b%i==0)
+		{
+			printf("最大公约数为:%d\n",i);
+			break;
+		}//求最大公约数
+}
