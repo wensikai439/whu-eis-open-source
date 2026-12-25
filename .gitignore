@@ -1,0 +1,27 @@
+# OS & Office temp files
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+*.tmp
+*.bak
+
+# IDE & Build artifacts
+.vs/
+.idea/
+.vscode/
+__pycache__/
+*.pch
+*.ipch
+*.sdf
+*.obj
+*.ilk
+*.pdb
+*.tlog
+*.exe
+*.dll
+Debug/
+Release/
+x64/
+output_files/
+incremental_db/
