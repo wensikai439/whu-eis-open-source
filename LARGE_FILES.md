@@ -87,4 +87,6 @@
 | [05-大三上/通信原理](./05-%E5%A4%A7%E4%B8%89%E4%B8%8A/%E9%80%9A%E4%BF%A1%E5%8E%9F%E7%90%86/) | `通信原理（第7版）学习辅导与考研指导.pdf` | 45.2 MB | [一键下载](https://github.com/wensikai439/whu-eis-open-source/releases/download/v1.0-large-files/S05_CommPrinciples_03_7.pdf) |
 | [05-大三上/集成电路设计](./05-%E5%A4%A7%E4%B8%89%E4%B8%8A/%E9%9B%86%E6%88%90%E7%94%B5%E8%B7%AF%E8%AE%BE%E8%AE%A1/) | `集成电路笔记.pdf` | 66.6 MB | [一键下载](https://github.com/wensikai439/whu-eis-open-source/releases/download/v1.0-large-files/S05_ICDesign_01.pdf) |
 
+| [06-大三下/电信网原理及综合实践](./06-%E5%A4%A7%E4%B8%89%E4%B8%8B/%E7%94%B5%E4%BF%A1%E7%BD%91%E5%8E%9F%E7%90%86%E5%8F%8A%E7%BB%BC%E5%90%88%E5%AE%9E%E8%B7%B5/) | `电信网笔记2.pdf` | 57.2 MB | [一键下载](https://github.com/wensikai439/whu-eis-open-source/releases/download/v1.0-large-files/S06_TelecomNet_01_2.pdf) |
+
 > 提示：本仓库已公开，直接点击上方「一键下载」即可获取对应文件；如需批量拉取，也可在命令行执行 `gh release download v1.0-large-files -R wensikai439/whu-eis-open-source`。
