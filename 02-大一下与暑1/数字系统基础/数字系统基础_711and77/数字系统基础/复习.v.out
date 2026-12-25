@@ -1,0 +1,63 @@
+#! /c/Source/iverilog-install/bin/vvp
+:ivl_version "12.0 (devel)" "(s20150603-1539-g2693dd32b)";
+:ivl_delay_selection "TYPICAL";
+:vpi_time_precision + 0;
+:vpi_module "F:\iverilog\lib\ivl\system.vpi";
+:vpi_module "F:\iverilog\lib\ivl\vhdl_sys.vpi";
+:vpi_module "F:\iverilog\lib\ivl\vhdl_textio.vpi";
+:vpi_module "F:\iverilog\lib\ivl\v2005_math.vpi";
+:vpi_module "F:\iverilog\lib\ivl\va_math.vpi";
+S_000001dafe43bde0 .scope module, "Mux" "Mux" 2 1;
+ .timescale 0 0;
+    .port_info 0 /INPUT 1 "a3";
+    .port_info 1 /INPUT 1 "a2";
+    .port_info 2 /INPUT 1 "a1";
+    .port_info 3 /INPUT 1 "a0";
+    .port_info 4 /INPUT 4 "s";
+    .port_info 5 /OUTPUT 1 "b";
+P_000001dafe439b20 .param/l "k" 0 2 2, +C4<00000000000000000000000000000001>;
+o000001dafe327278 .functor BUFZ 1, C4<z>; HiZ drive
+L_000001dafe372860 .functor AND 1, L_000001dafe372200, o000001dafe327278, C4<1>, C4<1>;
+o000001dafe3272a8 .functor BUFZ 1, C4<z>; HiZ drive
+L_000001dafe372a00 .functor AND 1, L_000001dafe3722a0, o000001dafe3272a8, C4<1>, C4<1>;
+L_000001dafe372a70 .functor OR 1, L_000001dafe372860, L_000001dafe372a00, C4<0>, C4<0>;
+o000001dafe3272d8 .functor BUFZ 1, C4<z>; HiZ drive
+L_000001dafe372ae0 .functor AND 1, L_000001dafe371d00, o000001dafe3272d8, C4<1>, C4<1>;
+L_000001dafe324a80 .functor OR 1, L_000001dafe372a70, L_000001dafe372ae0, C4<0>, C4<0>;
+o000001dafe327308 .functor BUFZ 1, C4<z>; HiZ drive
+L_000001dafe324af0 .functor AND 1, L_000001dafe3720c0, o000001dafe327308, C4<1>, C4<1>;
+L_000001dafe324930 .functor OR 1, L_000001dafe324a80, L_000001dafe324af0, C4<0>, C4<0>;
+v000001dafe437160_0 .net *"_ivl_1", 0 0, L_000001dafe371ee0;  1 drivers
+v000001dafe436ca0_0 .net *"_ivl_10", 0 0, L_000001dafe372a00;  1 drivers
+v000001dafe3241d0_0 .net *"_ivl_12", 0 0, L_000001dafe372a70;  1 drivers
+v000001dafe324270_0 .net *"_ivl_15", 0 0, L_000001dafe371c60;  1 drivers
+v000001dafe324310_0 .net *"_ivl_16", 0 0, L_000001dafe371d00;  1 drivers
+v000001dafe3243b0_0 .net *"_ivl_18", 0 0, L_000001dafe372ae0;  1 drivers
+v000001dafe324450_0 .net *"_ivl_2", 0 0, L_000001dafe372200;  1 drivers
+v000001dafe371940_0 .net *"_ivl_20", 0 0, L_000001dafe324a80;  1 drivers
+v000001dafe372020_0 .net *"_ivl_23", 0 0, L_000001dafe371f80;  1 drivers
+v000001dafe372700_0 .net *"_ivl_24", 0 0, L_000001dafe3720c0;  1 drivers
+v000001dafe3718a0_0 .net *"_ivl_26", 0 0, L_000001dafe324af0;  1 drivers
+v000001dafe3719e0_0 .net *"_ivl_4", 0 0, L_000001dafe372860;  1 drivers
+v000001dafe371b20_0 .net *"_ivl_7", 0 0, L_000001dafe371a80;  1 drivers
+v000001dafe3723e0_0 .net *"_ivl_8", 0 0, L_000001dafe3722a0;  1 drivers
+v000001dafe371da0_0 .net "a0", 0 0, o000001dafe327278;  0 drivers
+v000001dafe371e40_0 .net "a1", 0 0, o000001dafe3272a8;  0 drivers
+v000001dafe3727a0_0 .net "a2", 0 0, o000001dafe3272d8;  0 drivers
+v000001dafe372160_0 .net "a3", 0 0, o000001dafe327308;  0 drivers
+v000001dafe371bc0_0 .net "b", 0 0, L_000001dafe324930;  1 drivers
+o000001dafe327368 .functor BUFZ 4, C4<zzzz>; HiZ drive
+v000001dafe372660_0 .net "s", 3 0, o000001dafe327368;  0 drivers
+L_000001dafe371ee0 .part o000001dafe327368, 0, 1;
+L_000001dafe372200 .concat [ 1 0 0 0], L_000001dafe371ee0;
+L_000001dafe371a80 .part o000001dafe327368, 1, 1;
+L_000001dafe3722a0 .concat [ 1 0 0 0], L_000001dafe371a80;
+L_000001dafe371c60 .part o000001dafe327368, 2, 1;
+L_000001dafe371d00 .concat [ 1 0 0 0], L_000001dafe371c60;
+L_000001dafe371f80 .part o000001dafe327368, 3, 1;
+L_000001dafe3720c0 .concat [ 1 0 0 0], L_000001dafe371f80;
+# The file index is used to find the file name in the following table.
+:file_names 3;
+    "N/A";
+    "<interactive>";
+    "¸´Ï°.v";
