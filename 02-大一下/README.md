@@ -2,7 +2,7 @@
 
 # 大一下与暑 1（第 2 学期 + 第三学期）
 
-从模拟世界步入数字逻辑与物理规律，在暑期程序设计实践中写出第一个完整系统。
+大一下学期及第一学年第三学期课程资料，涵盖高数 B2、大学物理、数字系统基础与程序设计实践。
 
 ![Semester](https://img.shields.io/badge/Term-Year1-Term2-0F172A?style=flat-square&labelColor=0284C7)
 ![Covered](https://img.shields.io/badge/Courses-8%2F11-0F172A?style=flat-square&labelColor=0369A1)

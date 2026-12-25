@@ -2,7 +2,7 @@
 
 # 大二上（第 3 学期）
 
-全院硬核平台课高峰期：模电、数理方法与工程随机数学三座大山，翻过去便海阔天空。
+大二上学期大类平台核心课程与公共基础课程资料，涵盖电子线路、数学物理方法、工程随机数学与大学物理。
 
 ![Semester](https://img.shields.io/badge/Term-Year2-Term1-0F172A?style=flat-square&labelColor=0284C7)
 ![Covered](https://img.shields.io/badge/Courses-7%2F9-0F172A?style=flat-square&labelColor=0369A1)

@@ -2,7 +2,7 @@
 
 # 大二下与暑 2（第 4 学期 + 第三学期）
 
-时域到频域、麦克斯韦到汇编指令：专业分流核心课全面铺开，电信人的专业底色由此定型。
+大二下学期及第二学年第三学期专业核心课程资料，涵盖信号与系统、微机原理、电磁场理论、通信电子线路等。
 
 ![Semester](https://img.shields.io/badge/Term-Year2-Term2-0F172A?style=flat-square&labelColor=0284C7)
 ![Covered](https://img.shields.io/badge/Courses-9%2F12-0F172A?style=flat-square&labelColor=0369A1)

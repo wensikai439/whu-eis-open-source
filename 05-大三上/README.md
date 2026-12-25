@@ -2,7 +2,7 @@
 
 # 大三上（第 5 学期）
 
-从理论走向系统级设计：DSP、通信原理、单片机、集成电路与信息论，搭建通向科研与工程的桥梁。
+大三上学期专业核心及模块选修课程资料，涵盖数字信号处理、通信原理、微处理器、信息论、集成电路等。
 
 ![Semester](https://img.shields.io/badge/Term-Year3-Term1-0F172A?style=flat-square&labelColor=0284C7)
 ![Covered](https://img.shields.io/badge/Courses-10%2F15-0F172A?style=flat-square&labelColor=0369A1)

@@ -2,7 +2,7 @@
 
 # 大一上（第 1 学期）
 
-微积分、线代与 C++ 奠定数理与代码底座，电工电子实验第一次握起烙铁与示波器。
+大一上学期公共基础课、跨学院程序设计基础与电工电子实验课程资料。
 
 ![Semester](https://img.shields.io/badge/Term-Year1-Term1-0F172A?style=flat-square&labelColor=0284C7)
 ![Covered](https://img.shields.io/badge/Courses-9%2F9-0F172A?style=flat-square&labelColor=0369A1)
