@@ -112,15 +112,26 @@ export async function onRequest(context) {
     method: request.method,
     headers: upstreamHeaders,
     redirect: "follow",
+    cf: { cacheEverything: true, cacheTtl: 86400 },
   };
-  if (!rangeHeader && !releaseAsset) {
-    fetchOpts.cf = { cacheEverything: true, cacheTtl: 86400 };
-  }
 
-  let upstreamRes;
+  let upstreamRes = null;
   try {
     upstreamRes = await fetch(upstreamUrl, fetchOpts);
-  } catch (err) {
+  } catch {
+    upstreamRes = null;
+  }
+
+  // Fallback to jsDelivr if raw.githubusercontent.com returned 5xx or failed
+  if ((!upstreamRes || upstreamRes.status >= 500) && relPath) {
+    const jsdUrl = `https://cdn.jsdelivr.net/gh/${OWNER}/${REPO}@${BRANCH}/${encodePathSegments(relPath)}`;
+    try {
+      const alt = await fetch(jsdUrl, fetchOpts);
+      if (alt.ok || alt.status === 206) upstreamRes = alt;
+    } catch {}
+  }
+
+  if (!upstreamRes) {
     return new Response("Upstream fetch error", { status: 502, headers: corsHeaders() });
   }
 

@@ -134,6 +134,7 @@ let pdfState = {
   continuous: false,
   currentItem: null,
   rendering: false,
+  renderToken: 0,
 };
 
 if (window.pdfjsLib) {
@@ -565,27 +566,27 @@ function renderContribute() {
 
     <section class="bento-card">
       <div class="section-heading">
-        <h2>三种最简单的参与方式</h2>
+        <h2>三种参与方式</h2>
       </div>
       <div class="contrib-grid">
         <div class="contrib-step">
           <span class="cat-label cat-专必">01 · 补充资料</span>
           <h3>上传课件、真题或笔记</h3>
-          <p>按学期与课程放进对应目录（01-课件讲义 / 02-历年真题 / 03-笔记与习题 / 04-实验与代码），提 PR 即可合并上线。</p>
         </div>
         <div class="contrib-step">
           <span class="cat-label cat-专选">02 · 适配新年份</span>
           <h3>同步最新培养方案变动</h3>
-          <p>若新年级培养方案有新增课程、学分调整或学期变化，欢迎在 Issue 中附上新版培养方案，我们会同步更新年份选项。</p>
         </div>
         <div class="contrib-step">
           <span class="cat-label cat-公必">03 · 认领署名</span>
           <h3>联系原作者补充署名</h3>
-          <p>如有部分资料的作者可以联系到，请提交 Issue 说明资料名与作者 GitHub 主页，我们将第一时间在致谢墙补充头像与署名。</p>
         </div>
       </div>
+      <div class="contrib-contact">
+        📬 如有兴趣参与共建、补充资料或认领署名，欢迎直接提交 Issue 联系作者邮箱。
+      </div>
       <div class="contrib-actions">
-        <a class="primary-btn" href="https://github.com/${CATALOG.repo}/issues/new" target="_blank" rel="noopener">📝 提交 Issue / 认领署名</a>
+        <a class="primary-btn" href="https://github.com/${CATALOG.repo}/issues/new" target="_blank" rel="noopener">📝 提交 Issue 联系作者</a>
         <a class="secondary-btn" href="https://github.com/${CATALOG.repo}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">📖 查看贡献规范</a>
         <a class="act-btn act-preview" href="#/">返回首页</a>
       </div>
@@ -885,7 +886,9 @@ async function loadPdfDocument(item) {
 }
 
 async function renderPdfView() {
-  if (!pdfState.doc || pdfState.rendering) return;
+  if (!pdfState.doc) return;
+  const token = ++pdfState.renderToken;
+  const doc = pdfState.doc;
   pdfState.rendering = true;
   const body = document.getElementById("viewerBody");
   body.innerHTML = "";
@@ -893,28 +896,31 @@ async function renderPdfView() {
 
   try {
     if (pdfState.continuous) {
-      const maxPages = Math.min(pdfState.doc.numPages, 30);
+      const maxPages = Math.min(doc.numPages, 30);
       for (let p = 1; p <= maxPages; p++) {
-        await appendPdfCanvas(p, body);
+        if (token !== pdfState.renderToken || pdfState.doc !== doc) return;
+        await appendPdfCanvas(doc, p, body, token);
       }
-      if (pdfState.doc.numPages > maxPages) {
+      if (token === pdfState.renderToken && doc.numPages > maxPages) {
         const note = document.createElement("div");
         note.className = "viewer-status";
-        note.innerHTML = `<p>连续模式默认展示前 ${maxPages} 页，切回单页模式可跳至任意页（共 ${pdfState.doc.numPages} 页）。</p>`;
+        note.innerHTML = `<p>连续模式默认展示前 ${maxPages} 页，切回单页模式可跳至任意页（共 ${doc.numPages} 页）。</p>`;
         body.appendChild(note);
       }
     } else {
       document.getElementById("pdfPageInput").value = String(pdfState.page);
-      await appendPdfCanvas(pdfState.page, body);
+      await appendPdfCanvas(doc, pdfState.page, body, token);
       body.scrollTop = 0;
     }
   } finally {
-    pdfState.rendering = false;
+    if (token === pdfState.renderToken) pdfState.rendering = false;
   }
 }
 
-async function appendPdfCanvas(pageNum, container) {
-  const page = await pdfState.doc.getPage(pageNum);
+async function appendPdfCanvas(doc, pageNum, container, token) {
+  if (!doc || token !== pdfState.renderToken || pdfState.doc !== doc) return;
+  const page = await doc.getPage(pageNum);
+  if (token !== pdfState.renderToken || pdfState.doc !== doc) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const viewport = page.getViewport({ scale: pdfState.scale });
   const canvas = document.createElement("canvas");
@@ -931,10 +937,12 @@ async function appendPdfCanvas(pageNum, container) {
 }
 
 function closeViewer() {
+  pdfState.renderToken++;
+  pdfState.doc = null;
+  pdfState.rendering = false;
   document.getElementById("viewerModal").classList.add("hidden");
   document.getElementById("viewerBody").innerHTML = "";
   document.body.style.overflow = "";
-  pdfState.doc = null;
 }
 
 // ================= Controls & Events =================
