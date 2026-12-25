@@ -1,0 +1,26 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 2012
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "myhomework", "myhomework\myhomework.vcxproj", "{AFA6CAAC-7B94-4080-AB59-AE5118986A47}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "大一下总复习", "大一下总复习\大一下总复习.vcxproj", "{8A3BE71E-D3FB-4A74-A8DA-2D6E444B81C4}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Win32 = Debug|Win32
+		Release|Win32 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{AFA6CAAC-7B94-4080-AB59-AE5118986A47}.Debug|Win32.ActiveCfg = Debug|Win32
+		{AFA6CAAC-7B94-4080-AB59-AE5118986A47}.Debug|Win32.Build.0 = Debug|Win32
+		{AFA6CAAC-7B94-4080-AB59-AE5118986A47}.Release|Win32.ActiveCfg = Release|Win32
+		{AFA6CAAC-7B94-4080-AB59-AE5118986A47}.Release|Win32.Build.0 = Release|Win32
+		{8A3BE71E-D3FB-4A74-A8DA-2D6E444B81C4}.Debug|Win32.ActiveCfg = Debug|Win32
+		{8A3BE71E-D3FB-4A74-A8DA-2D6E444B81C4}.Debug|Win32.Build.0 = Debug|Win32
+		{8A3BE71E-D3FB-4A74-A8DA-2D6E444B81C4}.Release|Win32.ActiveCfg = Release|Win32
+		{8A3BE71E-D3FB-4A74-A8DA-2D6E444B81C4}.Release|Win32.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
