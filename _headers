@@ -4,6 +4,9 @@
 /index.html
   Cache-Control: public, max-age=60, must-revalidate
 
+/sw.js
+  Cache-Control: no-cache, must-revalidate
+
 /vendor/*
   Cache-Control: public, max-age=31536000, immutable
 
