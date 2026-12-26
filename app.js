@@ -862,7 +862,7 @@ function buildPersonalNotesHtml(course, contribs) {
     bodyHtml = `
       <div class="empty-box" style="padding:22px 16px;">
         <h3>${state.activeNoteGrade === "全部年级" ? "还没有同学贡献本课个人笔记 ✍️" : `${escapeHtml(state.activeNoteGrade)}暂未收录个人笔记 ✍️`}</h3>
-        <p>贡献你的个人笔记后，这里会按年级展示你的头像，学弟学妹点击头像就能直达你的笔记区！</p>
+        <p>点下方按钮复制指令发给你的 AI，自动帮你上传个人笔记并按年级展示头像，点击头像即可直达你的笔记区！</p>
         <button type="button" class="ai-prompt-btn compact-ai" data-ai-course="${escapeHtml(course.id)}">🤖 发给你的 AI</button>
       </div>`;
   } else {
@@ -1052,7 +1052,6 @@ function renderContribute() {
         <h1>✨ 成为贡献者</h1>
         <span class="big-tag cat-公选">欢迎共建</span>
       </div>
-      <button type="button" id="heroAiCopyBtn" class="ai-prompt-btn">🤖 发给你的 AI</button>
     </section>
 
     <section class="bento-card">
@@ -1078,13 +1077,12 @@ function renderContribute() {
         <div class="qq-left">
           <h3>💬 加入 WHU-EIS 开源共创群</h3>
           <div class="qq-row">
-            <span class="qq-num-pill">QQ 群：${QQ_GROUP}</span>
-            <button type="button" id="copyQqBtn" class="act-btn act-preview">📋 复制群号</button>
+            <button type="button" id="copyQqBtn" class="qq-num-pill" title="点击复制 QQ 群号">QQ 群：${QQ_GROUP} 📋</button>
           </div>
+          <p class="ai-explain">不会提 PR？点下方按钮复制指令发给你的 AI，自动帮你上传资料、署上头像和年级：</p>
           <div class="contrib-actions">
             <button type="button" id="mainAiCopyBtn" class="ai-prompt-btn">🤖 发给你的 AI</button>
             <a class="secondary-btn" href="https://github.com/${CATALOG.repo}/issues/new" target="_blank" rel="noopener">📝 提交 Issue</a>
-            <a class="act-btn act-preview" href="#/">返回首页</a>
           </div>
         </div>
         <div id="qqQrTrigger" class="qq-qr-wrap" title="点击放大二维码">
@@ -1102,7 +1100,6 @@ function renderContribute() {
   `;
 
   const handleAiCopy = () => copyText(buildAiContributePrompt(), "✅ 已复制 AI 贡献指令！直接粘贴发给你的 AI 即可一键提 PR");
-  document.getElementById("heroAiCopyBtn").addEventListener("click", handleAiCopy);
   document.getElementById("mainAiCopyBtn").addEventListener("click", handleAiCopy);
   document.getElementById("copyQqBtn").addEventListener("click", () => copyText(QQ_GROUP, `✅ 已复制 QQ 群号 ${QQ_GROUP}`));
 
