@@ -6,7 +6,7 @@
 
 ![Term](https://img.shields.io/badge/Term-Year3--Term2-0F172A?style=flat-square&labelColor=0284C7)
 ![Type](https://img.shields.io/badge/Credits-2.0-0F172A?style=flat-square&labelColor=0369A1)
-![Files](https://img.shields.io/badge/Files-25-0F172A?style=flat-square&labelColor=1D4ED8)
+![Files](https://img.shields.io/badge/Files-23-0F172A?style=flat-square&labelColor=1D4ED8)
 
 [返回 06-大三下](../README.md) · [返回仓库首页](../../README.md)
 
@@ -14,7 +14,7 @@
 
 ---
 
-**快速跳转**：[`01-课件讲义`](./01-%E8%AF%BE%E4%BB%B6%E8%AE%B2%E4%B9%89/)（12） · [`03-笔记与习题`](./03-%E7%AC%94%E8%AE%B0%E4%B8%8E%E4%B9%A0%E9%A2%98/)（4） · [`04-实验与代码`](./04-%E5%AE%9E%E9%AA%8C%E4%B8%8E%E4%BB%A3%E7%A0%81/)（9）
+**快速跳转**：[`01-课件讲义`](./01-%E8%AF%BE%E4%BB%B6%E8%AE%B2%E4%B9%89/)（12） · [`03-笔记与习题`](./03-%E7%AC%94%E8%AE%B0%E4%B8%8E%E4%B9%A0%E9%A2%98/)（4） · [`04-实验与代码`](./04-%E5%AE%9E%E9%AA%8C%E4%B8%8E%E4%BB%A3%E7%A0%81/)（7）
 
 ## 目录内文件速览
 
@@ -29,4 +29,4 @@
 
 ### 04-实验与代码（实验报告与代码）
 
-- 📁 **[CNN数字识别项目(wweiyi)/](./04-%E5%AE%9E%E9%AA%8C%E4%B8%8E%E4%BB%A3%E7%A0%81/CNN%E6%95%B0%E5%AD%97%E8%AF%86%E5%88%AB%E9%A1%B9%E7%9B%AE%28wweiyi%29/)**（9 项）
+- 📁 **[CNN数字识别项目(wweiyi)/](./04-%E5%AE%9E%E9%AA%8C%E4%B8%8E%E4%BB%A3%E7%A0%81/CNN%E6%95%B0%E5%AD%97%E8%AF%86%E5%88%AB%E9%A1%B9%E7%9B%AE%28wweiyi%29/)**（7 项）
