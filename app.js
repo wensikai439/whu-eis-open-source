@@ -276,29 +276,35 @@ if (window.pdfjsLib) {
 
 // ================= Initialization =================
 async function loadContributors() {
-  const urls = [
-    `${EDGE_PROXY_ORIGIN}/api/file?path=contributors.json`,
-    "./data/contributors.json?v=9",
-  ];
-  for (const u of urls) {
-    try {
-      const r = await fetch(u);
-      if (r.ok) {
-        const data = await r.json();
-        if (Array.isArray(data.contributors)) {
-          CONTRIBUTORS = data.contributors;
-          return;
-        }
-      }
-    } catch {}
+  let edgeList = null;
+  try {
+    const r = await fetch(`${EDGE_PROXY_ORIGIN}/api/file?path=contributors.json`);
+    if (r.ok) {
+      const data = await r.json();
+      if (Array.isArray(data.contributors)) edgeList = data.contributors;
+    }
+  } catch {}
+  if (edgeList && edgeList.length > 0) {
+    CONTRIBUTORS = edgeList;
+    return;
   }
-  CONTRIBUTORS = [];
+  try {
+    const r = await fetch("./data/contributors.json?v=20");
+    if (r.ok) {
+      const data = await r.json();
+      if (Array.isArray(data.contributors)) {
+        CONTRIBUTORS = data.contributors;
+        return;
+      }
+    }
+  } catch {}
+  CONTRIBUTORS = edgeList || [];
 }
 
 async function init() {
   try {
     const [catRes] = await Promise.all([
-      fetch("./data/catalog.json?v=19"),
+      fetch("./data/catalog.json?v=20"),
       loadContributors(),
     ]);
     CATALOG = await catRes.json();
@@ -360,6 +366,12 @@ async function init() {
   handleHashRoute();
 }
 
+function resolveAvatarUrl(avatar, id) {
+  if (!avatar) return `https://github.com/${encodeURIComponent(id)}.png?size=160`;
+  if (avatar.startsWith("./") || avatar.startsWith("http://") || avatar.startsWith("https://")) return avatar;
+  return `${EDGE_PROXY_ORIGIN}/api/file?path=${encodeURIComponent(avatar)}`;
+}
+
 function getCourseContributors(courseId) {
   const out = [];
   CONTRIBUTORS.forEach((author) => {
@@ -369,7 +381,7 @@ function getCourseContributors(courseId) {
         id: author.id,
         name: author.name || author.id,
         grade: author.grade || "往届",
-        avatar: author.avatar || `https://github.com/${encodeURIComponent(author.id)}.png?size=160`,
+        avatar: resolveAvatarUrl(author.avatar, author.id),
         github: author.github || `https://github.com/${encodeURIComponent(author.id)}`,
         notes: matchedNotes,
       });
@@ -1114,7 +1126,7 @@ function renderContribute() {
         const cards = list
           .map((a) => {
             const firstCourse = (a.notes && a.notes[0]) ? a.notes[0].course : null;
-            const avatar = a.avatar || `https://github.com/${encodeURIComponent(a.id)}.png?size=160`;
+            const avatar = resolveAvatarUrl(a.avatar, a.id);
             return `
               <button type="button" class="author-chip" data-wall-course="${escapeHtml(firstCourse || "")}" data-wall-author="${escapeHtml(a.id)}" data-wall-gh="${escapeHtml(a.github || `https://github.com/${a.id}`)}">
                 <img class="author-avatar" src="${escapeHtml(avatar)}" alt="${escapeHtml(a.name || a.id)}" loading="lazy" />
@@ -1988,8 +2000,14 @@ function bindGlobalEvents() {
     if (!e.target.closest(".year-picker-wrap")) closeYearMenu();
   });
 
-  document.getElementById("openGuideBtn").addEventListener("click", () => navigateHash("#/guide"));
-  document.getElementById("openLargeBtn").addEventListener("click", () => navigateHash("#/large"));
+  document.getElementById("openGuideBtn").addEventListener("click", () => {
+    closeMobileSidebar();
+    navigateHash("#/guide");
+  });
+  document.getElementById("openLargeBtn").addEventListener("click", () => {
+    closeMobileSidebar();
+    navigateHash("#/large");
+  });
 
   document.getElementById("menuToggle").addEventListener("click", () => {
     document.getElementById("sidebar").classList.add("open");
@@ -2015,6 +2033,7 @@ function bindGlobalEvents() {
     } else if (e.key === "Escape") {
       document.getElementById("searchDropdown").classList.add("hidden");
       closeYearMenu();
+      closeMobileSidebar();
       if (modalOpen) closeViewer();
     } else if (modalOpen && pdfState.doc && !inInput) {
       if (e.key === "ArrowLeft" || e.key === "PageUp") {
@@ -2041,14 +2060,15 @@ function bindGlobalEvents() {
     pdfState.resizeTimer = setTimeout(() => {
       if (!pdfState.doc) return;
       const body = document.getElementById("viewerBody");
-      const availW = Math.max(280, (body.clientWidth || window.innerWidth) - (window.innerWidth <= 960 ? 16 : 48));
+      const pad = window.innerWidth <= 960 ? 16 : 48;
+      const availW = Math.max(260, Math.min(body.clientWidth || window.innerWidth, window.innerWidth) - pad);
       const maxDefault = window.innerWidth <= 960 ? 1.4 : 1.35;
       const newScale = +Math.min(maxDefault, Math.max(0.45, availW / pdfState.baseWidth)).toFixed(2);
-      if (Math.abs(newScale - pdfState.scale) >= 0.08) {
+      if (Math.abs(newScale - pdfState.scale) >= 0.06) {
         pdfState.scale = newScale;
         renderPdfView(pdfState.page);
       }
-    }, 220);
+    }, 180);
   });
 
   document.getElementById("viewerCloseBtn").addEventListener("click", closeViewer);
@@ -2070,6 +2090,7 @@ function bindGlobalEvents() {
   const pageInput = document.getElementById("pdfPageInput");
   pageInput.addEventListener("change", (e) => {
     if (!pdfState.doc) return;
+    e.target.blur();
     let p = parseInt(e.target.value, 10);
     if (isNaN(p)) p = 1;
     goToPdfPage(p);

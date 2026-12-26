@@ -26,6 +26,7 @@ const MIME_BY_EXT = {
   ".zip": "application/zip",
   ".rar": "application/vnd.rar",
   ".7z": "application/x-7z-compressed",
+  ".mp4": "video/mp4",
   ".epub": "application/epub+zip",
   ".md": "text/plain; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
