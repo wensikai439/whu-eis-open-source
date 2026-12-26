@@ -40,6 +40,57 @@ const FOLDER_META = [
 
 const DEFAULT_GRADES = ["2024级", "2025级", "2023级", "2022级"];
 
+const FRIEND_LINKS = [
+  {
+    name: "DiveIntoEIS",
+    author: "afterRain",
+    handle: "afterRain-2005",
+    avatar: "./assets/avatars/afterRain-2005.png",
+    url: "https://diveintoeis.github.io",
+    github: "https://github.com/afterRain-2005",
+    tag: "电信资料站",
+    tagCls: "cat-专必",
+    btnLabel: "🚀 访问站点",
+    desc: "武汉大学电子信息学院本科课程资料站，涵盖多门专业核心课课件、历年真题与高质量 LaTeX 个人复习笔记。",
+  },
+  {
+    name: "WHU-EIS AI 试点班资料库",
+    author: "wweiyi",
+    handle: "wweiyi2004",
+    avatar: "./assets/avatars/wweiyi2004.jpg",
+    url: "https://github.com/wweiyi2004/whu-eis-ai-materials/tree/main",
+    github: "https://github.com/wweiyi2004",
+    tag: "AI 试点班",
+    tagCls: "cat-专选",
+    btnLabel: "📂 访问仓库",
+    desc: "武汉大学电子信息学院 AI 试点班本科课程、实验与项目资料整理仓库。",
+  },
+  {
+    name: "WHU-EIS 人工智能导论与机器学习",
+    author: "Chiryan Lee",
+    handle: "Chiryan-Uesugi",
+    avatar: "./assets/avatars/Chiryan-Uesugi.jpg",
+    url: "https://github.com/Chiryan-Uesugi/Machine-Learning",
+    github: "https://github.com/Chiryan-Uesugi",
+    tag: "AI 与机器学习",
+    tagCls: "cat-公选",
+    btnLabel: "📂 访问仓库",
+    desc: "武汉大学电子信息学院人工智能导论课程资料，包含讲义 PDF、平时作业与课程期末大作业项目。",
+  },
+  {
+    name: "武大计算机课程资料与笔记合集",
+    author: "Dingkun Liu",
+    handle: "DKLiu0130",
+    avatar: "./assets/avatars/DKLiu0130.jpg",
+    url: "https://github.com/DKLiu0130/Wuhan-University-CS-Courses-Collection/tree/master",
+    github: "https://github.com/DKLiu0130",
+    tag: "武大计院",
+    tagCls: "cat-公必",
+    btnLabel: "📂 访问仓库",
+    desc: "武汉大学计算机学院本科课程笔记与学习资料合集（WHU-CS-Courses-Notes），适合跨专业拓展参考。",
+  },
+];
+
 // Full turnkey prompt copied silently when user clicks "发给你的 AI"
 function buildAiContributePrompt(prefillCourse = "") {
   const courseHint = prefillCourse ? `\n- 若用户要贡献的正是「${prefillCourse}」，请默认帮其定位到该课程目录。` : "";
@@ -289,7 +340,7 @@ async function loadContributors() {
     return;
   }
   try {
-    const r = await fetch("./data/contributors.json?v=21");
+    const r = await fetch("./data/contributors.json?v=22");
     if (r.ok) {
       const data = await r.json();
       if (Array.isArray(data.contributors)) {
@@ -304,7 +355,7 @@ async function loadContributors() {
 async function init() {
   try {
     const [catRes] = await Promise.all([
-      fetch("./data/catalog.json?v=21"),
+      fetch("./data/catalog.json?v=22"),
       loadContributors(),
     ]);
     CATALOG = await catRes.json();
@@ -466,6 +517,15 @@ function handleHashRoute() {
     window.scrollTo({ top: 0, behavior: "instant" });
     return;
   }
+  if (raw === "#/friends") {
+    state.mode = "friends";
+    state.activeCourseId = null;
+    updateTopNavActive();
+    renderSidebar();
+    renderFriends();
+    window.scrollTo({ top: 0, behavior: "instant" });
+    return;
+  }
   if (raw === "#/guide") {
     state.mode = "guide";
     state.activeCourseId = null;
@@ -612,6 +672,12 @@ function renderHome() {
         <p>武汉大学电子信息学院本科课程共享资料站，依据培养方案覆盖大一至大四完整课程，支持全站秒搜、PDF 在线逐页阅览、高速下载以及按课程评价与讨论。</p>
         <div class="notice-pill">
           如有部分资料的作者可以联系到，我们将及时补充署名；若原作者不希望公开收录，请随时通过 GitHub Issue 或 QQ 群 1075072637 联系移除。
+        </div>
+        <div class="hero-actions">
+          <a href="#/friends" id="homeFriendsBtn" class="friends-entry-btn">
+            <span>🔗 友情链接</span>
+            <span class="friends-entry-arrow" aria-hidden="true">→</span>
+          </a>
         </div>
       </div>
       <div class="hero-visual">
@@ -1239,6 +1305,64 @@ function openQrLightbox(src = "./assets/qq-group-qr.jpg", title = `WHU-EIS 开�
   document.getElementById("viewerBody").innerHTML = `<img class="viewer-img" src="${escapeHtml(src)}" alt="${escapeHtml(title)}" />`;
   modal.classList.remove("hidden");
   document.body.style.overflow = "hidden";
+}
+
+function renderFriends() {
+  const stage = document.getElementById("mainStage");
+  const cardsHtml = FRIEND_LINKS.map(
+    (item) => `
+    <article class="friend-card">
+      <div class="friend-head">
+        <a class="friend-avatar-link" href="${escapeHtml(item.github)}" target="_blank" rel="noopener" title="访问 ${escapeHtml(item.author)} 的 GitHub 主页">
+          <img class="friend-avatar" src="${escapeHtml(item.avatar)}" alt="${escapeHtml(item.author)}" />
+        </a>
+        <div class="friend-meta">
+          <div class="friend-title-row">
+            <h3>${escapeHtml(item.name)}</h3>
+            <span class="cat-label ${item.tagCls}">${escapeHtml(item.tag)}</span>
+          </div>
+          <div class="friend-author-row">
+            <span class="friend-author-name">${escapeHtml(item.author)}</span>
+            <span class="friend-handle">@${escapeHtml(item.handle)}</span>
+          </div>
+        </div>
+      </div>
+      <p class="friend-desc">${escapeHtml(item.desc)}</p>
+      <div class="friend-actions">
+        <a class="primary-btn small-btn" href="${escapeHtml(item.url)}" target="_blank" rel="noopener">${escapeHtml(item.btnLabel)}</a>
+        <a class="secondary-btn small-btn" href="${escapeHtml(item.github)}" target="_blank" rel="noopener">GitHub 主页</a>
+      </div>
+    </article>`
+  ).join("");
+
+  stage.innerHTML = `
+    <section class="bento-card course-hero">
+      <div class="course-hero-left">
+        <h1>🔗 友情链接</h1>
+        <span class="big-tag cat-专选">WHU 开源学习社区</span>
+      </div>
+    </section>
+
+    <section class="bento-card">
+      <div class="friends-grid">${cardsHtml}</div>
+    </section>
+
+    <section class="bento-card friend-invite-card">
+      <div class="friend-invite-text">
+        <h3>✨ 欢迎交换友链</h3>
+        <p>如果你也在维护武大课程资料站、个人开源笔记或学习仓库，欢迎加群或提 Issue 一起联动！</p>
+      </div>
+      <div class="friend-invite-actions">
+        <button type="button" id="friendsCopyQqBtn" class="qq-num-pill">共创群：${QQ_GROUP} 📋</button>
+        <a class="secondary-btn" href="https://github.com/${CATALOG.repo}/issues/new" target="_blank" rel="noopener">📝 提交 Issue</a>
+      </div>
+    </section>
+  `;
+
+  const qqBtn = document.getElementById("friendsCopyQqBtn");
+  if (qqBtn) {
+    qqBtn.addEventListener("click", () => copyText(QQ_GROUP, `✅ 已复制共创群号 ${QQ_GROUP}`));
+  }
 }
 
 function renderGuide() {
