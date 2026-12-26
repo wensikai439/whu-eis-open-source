@@ -457,7 +457,7 @@ async function loadContributors() {
     return;
   }
   try {
-    const r = await fetch("./data/contributors.json?v=23");
+    const r = await fetch("./data/contributors.json?v=25");
     if (r.ok) {
       const data = await r.json();
       if (Array.isArray(data.contributors)) {
@@ -472,7 +472,7 @@ async function loadContributors() {
 async function init() {
   try {
     const [catRes] = await Promise.all([
-      fetch("./data/catalog.json?v=23"),
+      fetch("./data/catalog.json?v=25"),
       loadContributors(),
     ]);
     CATALOG = await catRes.json();
@@ -643,6 +643,16 @@ function handleHashRoute() {
     window.scrollTo({ top: 0, behavior: "instant" });
     return;
   }
+  if (raw === "#/competitions" || raw.startsWith("#/competitions?")) {
+    const qs = new URLSearchParams(raw.split("?")[1] || "");
+    state.mode = "competitions";
+    state.activeCourseId = null;
+    updateTopNavActive();
+    renderSidebar();
+    renderCompetitions(qs.get("tier") || "全部");
+    window.scrollTo({ top: 0, behavior: "instant" });
+    return;
+  }
   if (raw.startsWith("#/competition/")) {
     const compId = raw.slice("#/competition/".length).split("?")[0];
     const comp = ALL_COMPETITIONS.find((x) => x.id === compId);
@@ -794,24 +804,21 @@ function renderHome() {
     })
     .join("");
 
-  const compCards = COMPETITION_GROUPS.map((grp) => {
-    const chips = grp.items
-      .map(
-        (it) => `
-        <button type="button" class="mini-course-chip ${grp.tagCls}" data-comp-id="${escapeHtml(it.id)}">
-          ${escapeHtml(it.name)}${it.host ? " · 院办" : ""}
-        </button>`
-      )
-      .join("");
-    return `
-      <div class="sem-bento">
-        <div class="sem-bento-title">
-          <span>${escapeHtml(grp.tier)}</span>
-          <span class="cat-label ${grp.tagCls}">${escapeHtml(grp.maxLabel)}</span>
-        </div>
-        <div class="chip-wrap">${chips}</div>
-      </div>`;
-  }).join("");
+  const compHomeCard = `
+    <div class="sem-bento">
+      <div class="sem-bento-title">
+        <span>🏆 学科竞赛</span>
+      </div>
+      <div class="chip-wrap">
+        ${COMPETITION_GROUPS.map(
+          (g) => `
+          <button type="button" class="mini-course-chip ${g.tagCls}" data-comp-tier="${escapeHtml(g.code)}">
+            ${escapeHtml(g.tier)}
+          </button>`
+        ).join("")}
+        <button type="button" id="openCompPolicyBtn" class="mini-course-chip comp-policy-chip">📄 推免加分细则</button>
+      </div>
+    </div>`;
 
   stage.innerHTML = `
     ${renderYearBannerHtml()}
@@ -823,14 +830,8 @@ function renderHome() {
           如有部分资料的作者可以联系到，我们将及时补充署名；若原作者不希望公开收录，请随时通过 GitHub Issue 或 QQ 群 1075072637 联系移除。
         </div>
         <div class="hero-actions">
-          <a href="#/friends" id="homeFriendsBtn" class="friends-entry-btn">
-            <span>🔗 友情链接</span>
-            <span class="friends-entry-arrow" aria-hidden="true">→</span>
-          </a>
-          <button type="button" id="homeCompJumpBtn" class="friends-entry-btn comp-entry-btn">
-            <span>🏆 学科竞赛</span>
-            <span class="friends-entry-arrow" aria-hidden="true">↓</span>
-          </button>
+          <a href="#/friends" id="homeFriendsBtn" class="friends-entry-btn">🔗 友情链接</a>
+          <a href="#/competitions" id="homeCompJumpBtn" class="friends-entry-btn comp-entry-btn">🏆 学科竞赛</a>
         </div>
       </div>
       <div class="hero-visual">
@@ -848,15 +849,7 @@ function renderHome() {
           <span class="cat-label cat-公选">公选</span>
         </div>
       </div>
-      <div class="sem-grid">${semCards}</div>
-    </section>
-
-    <section id="home-competitions" class="bento-card">
-      <div class="section-heading">
-        <h2>🏆 学科竞赛</h2>
-        <button type="button" id="openCompPolicyBtn" class="friends-entry-btn">📄 推免竞赛加分细则</button>
-      </div>
-      <div class="comp-grid">${compCards}</div>
+      <div class="sem-grid">${semCards}${compHomeCard}</div>
     </section>
   `;
 
@@ -866,19 +859,11 @@ function renderHome() {
     });
   });
 
-  stage.querySelectorAll(".mini-course-chip[data-comp-id]").forEach((btn) => {
+  stage.querySelectorAll(".mini-course-chip[data-comp-tier]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      navigateHash(`#/competition/${encodeURIComponent(btn.dataset.compId)}`);
+      navigateHash(`#/competitions?tier=${encodeURIComponent(btn.dataset.compTier)}`);
     });
   });
-
-  const compJumpBtn = document.getElementById("homeCompJumpBtn");
-  if (compJumpBtn) {
-    compJumpBtn.addEventListener("click", () => {
-      const target = document.getElementById("home-competitions");
-      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-  }
 
   const policyBtn = document.getElementById("openCompPolicyBtn");
   if (policyBtn) {
@@ -1487,6 +1472,72 @@ function openQrLightbox(src = "./assets/qq-group-qr.jpg", title = `WHU-EIS 开�
   document.body.style.overflow = "hidden";
 }
 
+function renderCompetitions(activeTier = "全部") {
+  const stage = document.getElementById("mainStage");
+  const tiers = ["全部", ...COMPETITION_GROUPS.map((g) => g.code)];
+  const pillsHtml = tiers
+    .map((t) => {
+      const lbl = t === "全部" ? "全部级别" : (COMPETITION_GROUPS.find((g) => g.code === t)?.tier || t);
+      return `<button type="button" class="grade-pill ${t === activeTier ? "active" : ""}" data-tier-tab="${escapeHtml(t)}">${escapeHtml(lbl)}</button>`;
+    })
+    .join("");
+
+  const visibleGroups = activeTier === "全部"
+    ? COMPETITION_GROUPS
+    : COMPETITION_GROUPS.filter((g) => g.code === activeTier);
+
+  const cardsHtml = visibleGroups
+    .map((grp) => {
+      const chips = grp.items
+        .map(
+          (it) => `
+          <button type="button" class="mini-course-chip ${grp.tagCls}" data-comp-id="${escapeHtml(it.id)}">
+            ${escapeHtml(it.name)}${it.host ? " · 院办" : ""}
+          </button>`
+        )
+        .join("");
+      return `
+        <div class="sem-bento">
+          <div class="sem-bento-title">
+            <span>${escapeHtml(grp.tier)}</span>
+            <span class="cat-label ${grp.tagCls}">${escapeHtml(grp.maxLabel)}</span>
+          </div>
+          <div class="chip-wrap">${chips}</div>
+        </div>`;
+    })
+    .join("");
+
+  stage.innerHTML = `
+    <section class="bento-card course-hero">
+      <div class="course-hero-left">
+        <h1>🏆 学科竞赛</h1>
+        <span class="big-tag cat-专选">2026 届推免细则目录</span>
+      </div>
+      <button type="button" id="compListPolicyBtn" class="friends-entry-btn">📄 推免竞赛加分细则</button>
+    </section>
+
+    <section class="bento-card">
+      <div class="grade-pills" style="margin-bottom:16px;">${pillsHtml}</div>
+      <div class="comp-grid">${cardsHtml}</div>
+    </section>
+  `;
+
+  stage.querySelectorAll("[data-tier-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const t = btn.dataset.tierTab;
+      navigateHash(t === "全部" ? "#/competitions" : `#/competitions?tier=${encodeURIComponent(t)}`);
+    });
+  });
+
+  stage.querySelectorAll("[data-comp-id]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      navigateHash(`#/competition/${encodeURIComponent(btn.dataset.compId)}`);
+    });
+  });
+
+  document.getElementById("compListPolicyBtn").addEventListener("click", () => openViewer(COMPETITION_POLICY_PDF));
+}
+
 function renderCompetition(comp) {
   const stage = document.getElementById("mainStage");
   const compFiles = (CATALOG.competitions && CATALOG.competitions[comp.id]) || [];
@@ -1507,7 +1558,7 @@ function renderCompetition(comp) {
         <span class="big-tag ${comp.tagCls}">${escapeHtml(comp.tier)}</span>
         ${hostTag}
       </div>
-      <a href="#comp-reviews" class="primary-btn" id="jumpCompReviewBtn">💬 经验与组队</a>
+      <a href="#/competitions" class="friends-entry-btn">← 全部竞赛</a>
     </section>
 
     <section class="bento-card">
@@ -1536,23 +1587,8 @@ function renderCompetition(comp) {
       </div>
       ${filesHtml}
     </section>
-
-    <section id="comp-reviews" class="bento-card giscus-card">
-      <div class="section-heading">
-        <h2>💬 参赛经验与组队讨论</h2>
-        <a class="secondary-btn" href="https://github.com/${GISCUS_CONFIG.repo}/discussions" target="_blank" rel="noopener">前往 Discussions</a>
-      </div>
-      <div class="giscus-tip">
-        欢迎用 GitHub 账号分享 <b>${escapeHtml(comp.name)}</b> 的备赛路线、校赛选拔时间、指导老师建议或发起组队交流。
-      </div>
-      <div id="giscusMount"></div>
-    </section>
   `;
 
-  document.getElementById("jumpCompReviewBtn").addEventListener("click", (e) => {
-    e.preventDefault();
-    document.getElementById("comp-reviews").scrollIntoView({ behavior: "smooth" });
-  });
   document.getElementById("compPolicyPreviewBtn").addEventListener("click", () => openViewer(COMPETITION_POLICY_PDF));
 
   if (compFiles.length) {
@@ -1568,8 +1604,6 @@ function renderCompetition(comp) {
       );
     }
   }
-
-  mountGiscus(`09-学科竞赛/${comp.name}`);
 }
 
 function renderFriends() {

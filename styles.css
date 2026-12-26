@@ -1403,6 +1403,7 @@ button:active:not(:disabled),
 .comp-t23 { background: #D5F8EA; color: #065F46; }
 .comp-t24 { background: #FEF1C4; color: #7C3A03; }
 .comp-t25 { background: #FFEDD5; color: #9A3412; }
+.comp-policy-chip { background: #FFFDFB; color: var(--ink-strong); }
 .comp-host-tag { background: #D5F8EA; color: #065F46; }
 
 .comp-score-grid {
