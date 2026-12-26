@@ -368,7 +368,8 @@ function buildCdnUrl(node, item) {
   const ref = (CATALOG && CATALOG.rev) || (CATALOG && CATALOG.branch) || "main";
   const ep = encodePath(item.p);
   if (node === "edge") return getEdgeFileUrl(item);
-  if (item.s && item.s > 19.5) return null; // jsDelivr GitHub limit is 20 MB
+  // jsDelivr supports PDF/images/code up to 20 MB, but returns 403 for Office binaries (.docx/.pptx/.xlsx)
+  if ((item.s && item.s > 19.5) || ["doc", "ppt", "xls", "zip"].includes(item.k)) return null;
   if (node === "jsd") return `https://cdn.jsdelivr.net/gh/${CATALOG.repo}@${ref}/${ep}`;
   if (node === "fastly") return `https://fastly.jsdelivr.net/gh/${CATALOG.repo}@${ref}/${ep}`;
   if (node === "gcore") return `https://gcore.jsdelivr.net/gh/${CATALOG.repo}@${ref}/${ep}`;
