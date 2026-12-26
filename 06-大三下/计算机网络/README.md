@@ -4,6 +4,10 @@
 
 通信技术与信号处理模块选修
 
+![Term](https://img.shields.io/badge/Term-Year3--Term2-0F172A?style=flat-square&labelColor=0284C7)
+![Type](https://img.shields.io/badge/Credits-3.0-0F172A?style=flat-square&labelColor=0369A1)
+![Files](https://img.shields.io/badge/Files-1-0F172A?style=flat-square&labelColor=1D4ED8)
+
 [返回 06-大三下](../README.md) · [返回仓库首页](../../README.md)
 
 </div>
