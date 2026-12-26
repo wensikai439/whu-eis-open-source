@@ -208,7 +208,7 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.remove("hidden");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+  toastTimer = setTimeout(() => el.classList.add("hidden"), 3600);
 }
 
 // Global State
@@ -697,7 +697,7 @@ function renderCourseContent(course) {
           <button type="button" class="ai-prompt-btn" id="emptyAiBtn">🤖 发给你的 AI</button>
         </div>`;
       const aiBtn = document.getElementById("emptyAiBtn");
-      if (aiBtn) aiBtn.addEventListener("click", () => copyText(buildAiContributePrompt(course.id), "✅ 已复制 AI 贡献指令！直接发给你的 AI 即可一键提 PR"));
+      if (aiBtn) aiBtn.addEventListener("click", () => copyText(buildAiContributePrompt(course.id), "✅ 已复制 AI 贡献指令！直接粘贴发给你的 AI 即可一键提 PR（让你的 AI 一键上传资料到仓库）"));
     } else {
       area.innerHTML = `<div class="folder-grid">${folderCards.join("")}</div>`;
     }
@@ -940,7 +940,7 @@ function bindPersonalNotesEvents(area, course, contribs) {
 
   area.querySelectorAll("[data-ai-course]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      copyText(buildAiContributePrompt(btn.dataset.aiCourse), "✅ 已复制 AI 贡献指令！直接发给你的 AI 即可一键提 PR");
+      copyText(buildAiContributePrompt(btn.dataset.aiCourse), "✅ 已复制 AI 贡献指令！直接粘贴发给你的 AI 即可一键提 PR（让你的 AI 一键上传资料到仓库）");
     });
   });
 
@@ -1079,7 +1079,7 @@ function renderContribute() {
           <div class="qq-row">
             <button type="button" id="copyQqBtn" class="qq-num-pill" title="点击复制 QQ 群号">QQ 群：${QQ_GROUP} 📋</button>
           </div>
-          <p class="ai-explain">不会提 PR？点下方按钮复制指令发给你的 AI，自动帮你上传资料、署上头像和年级：</p>
+          <p class="ai-explain">想一键上传资料？点下方按钮复制指令发给你的 AI，自动帮你上传资料到仓库、署上头像和年级：</p>
           <div class="contrib-actions">
             <button type="button" id="mainAiCopyBtn" class="ai-prompt-btn">🤖 发给你的 AI</button>
             <a class="secondary-btn" href="https://github.com/${CATALOG.repo}/issues/new" target="_blank" rel="noopener">📝 提交 Issue</a>
@@ -1099,7 +1099,7 @@ function renderContribute() {
     </section>
   `;
 
-  const handleAiCopy = () => copyText(buildAiContributePrompt(), "✅ 已复制 AI 贡献指令！直接粘贴发给你的 AI 即可一键提 PR");
+  const handleAiCopy = () => copyText(buildAiContributePrompt(), "✅ 已复制 AI 贡献指令！直接粘贴发给你的 AI 即可一键提 PR（让你的 AI 一键上传资料到仓库）");
   document.getElementById("mainAiCopyBtn").addEventListener("click", handleAiCopy);
   document.getElementById("copyQqBtn").addEventListener("click", () => copyText(QQ_GROUP, `✅ 已复制 QQ 群号 ${QQ_GROUP}`));
 

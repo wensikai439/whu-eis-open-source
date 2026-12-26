@@ -1791,12 +1791,15 @@ button:active:not(:disabled),
   background: #221C35;
   color: #FFFFFF;
   border: 2px solid var(--border);
-  border-radius: var(--radius-pill);
-  padding: 10px 20px;
+  border-radius: 20px;
+  padding: 11px 18px;
   font-size: 14px;
   font-weight: 800;
+  line-height: 1.45;
+  text-align: center;
+  max-width: min(560px, calc(100vw - 24px));
+  width: max-content;
   box-shadow: 0 6px 20px rgba(24, 18, 42, 0.28);
-  white-space: nowrap;
 }
 
 .viewer-iframe {
