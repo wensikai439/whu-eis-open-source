@@ -260,6 +260,8 @@ let pdfState = {
   thumbObserver: null,
   scrollBound: false,
   scrollRaf: 0,
+  programmaticScrollUntil: 0,
+  resizeTimer: 0,
   slots: new Map(),
   renderedPages: new Set(),
   wantedPages: new Set(),
@@ -296,7 +298,7 @@ async function loadContributors() {
 async function init() {
   try {
     const [catRes] = await Promise.all([
-      fetch("./data/catalog.json?v=16"),
+      fetch("./data/catalog.json?v=19"),
       loadContributors(),
     ]);
     CATALOG = await catRes.json();
@@ -394,8 +396,20 @@ function closeYearMenu() {
 function updateTopNavActive() {
   const homeBtn = document.getElementById("homeNavBtn");
   const contribBtn = document.getElementById("contributeNavBtn");
+  const guideBtn = document.getElementById("openGuideBtn");
+  const largeBtn = document.getElementById("openLargeBtn");
   if (homeBtn) homeBtn.classList.toggle("active", state.mode === "home");
   if (contribBtn) contribBtn.classList.toggle("active", state.mode === "contribute");
+  if (guideBtn) guideBtn.classList.toggle("active", state.mode === "guide");
+  if (largeBtn) largeBtn.classList.toggle("active", state.mode === "large");
+}
+
+function buildCourseHash(cid, folder = null, sub = "") {
+  const qs = new URLSearchParams();
+  if (folder) qs.set("folder", folder);
+  if (sub) qs.set("sub", sub);
+  const q = qs.toString();
+  return `#/course/${encodeURIComponent(cid)}${q ? "?" + q : ""}`;
 }
 
 function renderYearBannerHtml() {
@@ -464,6 +478,7 @@ function handleHashRoute() {
     const course = ALL_COURSES.find((c) => c.id === cidPart);
     if (course) {
       const qs = new URLSearchParams(queryPart || "");
+      const sameCourse = state.mode === "course" && state.activeCourseId === course.id;
       state.mode = "course";
       state.activeSemId = course.semId;
       state.activeCourseId = course.id;
@@ -473,12 +488,18 @@ function handleHashRoute() {
       state.focusAuthorId = qs.get("author") || null;
       state.localQuery = "";
       state.visibleLimit = 40;
+      const localInput = document.getElementById("localFilter");
+      if (sameCourse && localInput) localInput.value = "";
       updateTopNavActive();
-      renderSidebar();
-      renderCourse(course);
+      if (sameCourse && document.getElementById("courseContentArea")) {
+        renderCourseContent(course);
+      } else {
+        renderSidebar();
+        renderCourse(course);
+      }
       if (state.focusAuthorId) {
         setTimeout(() => focusAuthorSection(state.focusAuthorId), 120);
-      } else {
+      } else if (!sameCourse) {
         window.scrollTo({ top: 0, behavior: "instant" });
       }
       return;
@@ -541,6 +562,11 @@ function renderSidebar() {
       navigateHash(`#/course/${encodeURIComponent(btn.dataset.cid)}`);
     });
   });
+
+  const activeCourseBtn = navEl.querySelector(".course-btn.active");
+  if (activeCourseBtn) {
+    activeCourseBtn.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }
 }
 
 // ================= Home View =================
@@ -573,7 +599,7 @@ function renderHome() {
         <h1>WHU · EIS 开源共创</h1>
         <p>武汉大学电子信息学院本科课程共享资料站，依据培养方案覆盖大一至大四完整课程，支持全站秒搜、PDF 在线逐页阅览、高速下载以及按课程评价与讨论。</p>
         <div class="notice-pill">
-          如有部分资料的作者可以联系到，我们将及时补充署名；若原作者不希望公开收录，请随时通过 GitHub Issue 联系移除。
+          如有部分资料的作者可以联系到，我们将及时补充署名；若原作者不希望公开收录，请随时通过 GitHub Issue 或 QQ 群 1075072637 联系移除。
         </div>
       </div>
       <div class="hero-visual">
@@ -677,8 +703,19 @@ function renderCourseContent(course) {
       return;
     }
     const slice = matched.slice(0, state.visibleLimit);
-    area.innerHTML = `<div class="file-list">${slice.map((it, i) => buildFileRowHtml(it, i)).join("")}</div>`;
+    let mHtml = `<div class="file-list">${slice.map((it, i) => buildFileRowHtml(it, i)).join("")}</div>`;
+    if (matched.length > state.visibleLimit) {
+      mHtml += `<div class="load-more-wrap"><button type="button" id="loadMoreSearchBtn" class="secondary-btn">展开更多（还有 ${matched.length - state.visibleLimit} 项）</button></div>`;
+    }
+    area.innerHTML = mHtml;
     bindFileRowEvents(area, slice);
+    const mBtn = area.querySelector("#loadMoreSearchBtn");
+    if (mBtn) {
+      mBtn.addEventListener("click", () => {
+        state.visibleLimit += 60;
+        renderCourseContent(course);
+      });
+    }
     return;
   }
 
@@ -720,10 +757,7 @@ function renderCourseContent(course) {
 
     area.querySelectorAll(".folder-card").forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.activeFolder = btn.dataset.folder;
-        state.activeSubdir = "";
-        state.visibleLimit = 40;
-        renderCourseContent(course);
+        navigateHash(buildCourseHash(course.id, btn.dataset.folder, ""));
       });
     });
     return;
@@ -759,7 +793,8 @@ function renderCourseContent(course) {
     }
   });
 
-  if (state.activeFolder === "笔记" && !state.activeSubdir) {
+  const hasPublicNoteItems = subDirCounts.size > 0 || directFiles.length > 0;
+  if (state.activeFolder === "笔记" && !state.activeSubdir && hasPublicNoteItems) {
     html += `<h3 class="section-subhead">📚 往届整理与公共习题</h3>`;
   }
 
@@ -824,8 +859,6 @@ function renderCourseContent(course) {
     }
   } else if (subDirCounts.size === 0 && state.activeFolder !== "笔记") {
     html += `<div class="empty-box"><h3>该目录暂无文件</h3></div>`;
-  } else if (subDirCounts.size === 0 && state.activeFolder === "笔记" && !contribs.length) {
-    html += `<div class="empty-box"><h3>暂无公共笔记资料</h3></div>`;
   }
 
   area.innerHTML = html;
@@ -834,25 +867,19 @@ function renderCourseContent(course) {
   const backRoot = area.querySelector("#crumbRoot");
   if (backRoot) {
     backRoot.addEventListener("click", () => {
-      state.activeFolder = null;
-      state.activeSubdir = "";
-      renderCourseContent(course);
+      navigateHash(buildCourseHash(course.id, null, ""));
     });
   }
   area.querySelectorAll(".crumb-sub").forEach((btn) => {
     btn.addEventListener("click", () => {
-      state.activeSubdir = btn.dataset.sub;
-      state.visibleLimit = 40;
-      renderCourseContent(course);
+      navigateHash(buildCourseHash(course.id, state.activeFolder, btn.dataset.sub));
     });
   });
 
   // Bind subfolders
   area.querySelectorAll(".subfolder-card").forEach((btn) => {
     btn.addEventListener("click", () => {
-      state.activeSubdir = btn.dataset.sub;
-      state.visibleLimit = 40;
-      renderCourseContent(course);
+      navigateHash(buildCourseHash(course.id, state.activeFolder, btn.dataset.sub));
     });
   });
 
@@ -1225,7 +1252,7 @@ function renderLargeFiles() {
   const stage = document.getElementById("mainStage");
   const allLarge = [];
   ALL_COURSES.forEach((c) => {
-    c.large.forEach((f) => allLarge.push({ ...f, courseName: c.name }));
+    c.large.forEach((f) => allLarge.push({ ...f, courseName: c.name, searchKey: `${c.name} ${f.n}`.toLowerCase() }));
   });
   stage.innerHTML = `
     <section class="bento-card course-hero">
@@ -1236,28 +1263,46 @@ function renderLargeFiles() {
       <a class="secondary-btn" href="https://github.com/${CATALOG.repo}/releases/tag/${CATALOG.releaseTag}" target="_blank" rel="noopener">打开 Release 页</a>
     </section>
     <section class="bento-card">
-      <div id="largeList" class="file-list">
-        ${allLarge
-          .map(
-            (it) => `
-          <div class="file-row">
-            <div class="file-left">
-              <span class="kind-badge k-${it.k}">${kindLabel(it.k)}</span>
-              <span class="bucket-mini is-large">${escapeHtml(it.courseName)}</span>
-              <span class="file-title">${escapeHtml(it.n)}</span>
-            </div>
-            <div class="file-actions">
-              <a class="act-btn act-download" href="${escapeHtml(getEdgeUrl(it, true))}">⬇ 极速下载</a>
-            </div>
-          </div>`
-          )
-          .join("")}
+      <div class="filter-bar">
+        <div class="section-heading" style="margin:0;">
+          <h2>📚 全部大文件</h2>
+        </div>
+        <input id="largeFilter" class="local-filter" type="search" placeholder="筛选课程或教材名…" />
       </div>
+      <div id="largeList" class="file-list"></div>
     </section>
   `;
-  document.getElementById("largeList").querySelectorAll(".act-download").forEach((a) => {
-    a.addEventListener("click", () => showToast("正在通过加速通道开始下载…"));
-  });
+
+  const paintLarge = (q = "") => {
+    const kw = q.trim().toLowerCase();
+    const list = kw ? allLarge.filter((it) => it.searchKey.includes(kw)) : allLarge;
+    const el = document.getElementById("largeList");
+    if (!list.length) {
+      el.innerHTML = `<div class="empty-box"><h3>没找到匹配的大文件</h3><p>换个关键词试试吧。</p></div>`;
+      return;
+    }
+    el.innerHTML = list
+      .map(
+        (it) => `
+      <div class="file-row">
+        <div class="file-left">
+          <span class="kind-badge k-${it.k}">${kindLabel(it.k)}</span>
+          <span class="bucket-mini is-large">${escapeHtml(it.courseName)}</span>
+          <span class="file-title">${escapeHtml(it.n)}</span>
+        </div>
+        <div class="file-actions">
+          <a class="act-btn act-download" href="${escapeHtml(getEdgeUrl(it, true))}">⬇ 极速下载</a>
+        </div>
+      </div>`
+      )
+      .join("");
+    el.querySelectorAll(".act-download").forEach((a) => {
+      a.addEventListener("click", () => showToast("正在通过加速通道开始下载…"));
+    });
+  };
+
+  paintLarge("");
+  document.getElementById("largeFilter").addEventListener("input", (e) => paintLarge(e.target.value));
 }
 
 // ================= Giscus Dynamic Mount =================
@@ -1407,6 +1452,75 @@ function syncActivePageUI(pageNum) {
   }
 }
 
+function renderMarkdownToHtml(md) {
+  const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
+  const fmtInline = (s) =>
+    escapeHtml(s)
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+
+  let out = [];
+  let inList = false;
+  let inTable = false;
+  let tableHeaderDone = false;
+
+  const closeBlocks = () => {
+    if (inList) { out.push("</ul>"); inList = false; }
+    if (inTable) { out.push("</tbody></table></div>"); inTable = false; tableHeaderDone = false; }
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i].trim();
+    if (!raw) {
+      closeBlocks();
+      continue;
+    }
+    if (/^---+$/.test(raw)) {
+      closeBlocks();
+      out.push("<hr />");
+      continue;
+    }
+    if (raw.startsWith("|") && raw.endsWith("|")) {
+      if (inList) { out.push("</ul>"); inList = false; }
+      const cells = raw.slice(1, -1).split("|").map((c) => c.trim());
+      if (cells.every((c) => /^:?-+:?$/.test(c))) continue;
+      if (!inTable) {
+        inTable = true;
+        tableHeaderDone = false;
+        out.push('<div class="md-table-wrap"><table><thead><tr>' + cells.map((c) => `<th>${fmtInline(c)}</th>`).join("") + "</tr></thead><tbody>");
+        tableHeaderDone = true;
+      } else if (tableHeaderDone) {
+        out.push("<tr>" + cells.map((c) => `<td>${fmtInline(c)}</td>`).join("") + "</tr>");
+      }
+      continue;
+    }
+    if (inTable) { out.push("</tbody></table></div>"); inTable = false; tableHeaderDone = false; }
+
+    const hm = raw.match(/^(#{1,4})\s+(.+)$/);
+    if (hm) {
+      if (inList) { out.push("</ul>"); inList = false; }
+      const lvl = Math.min(4, hm[1].length);
+      out.push(`<h${lvl}>${fmtInline(hm[2])}</h${lvl}>`);
+      continue;
+    }
+    if (/^[-*]\s+/.test(raw)) {
+      if (!inList) { out.push("<ul>"); inList = true; }
+      out.push(`<li>${fmtInline(raw.replace(/^[-*]\s+/, ""))}</li>`);
+      continue;
+    }
+    if (raw.startsWith(">")) {
+      if (inList) { out.push("</ul>"); inList = false; }
+      out.push(`<blockquote>${fmtInline(raw.replace(/^>\s*/, ""))}</blockquote>`);
+      continue;
+    }
+    if (inList) { out.push("</ul>"); inList = false; }
+    out.push(`<p>${fmtInline(raw)}</p>`);
+  }
+  closeBlocks();
+  return out.join("\n");
+}
+
 async function openViewer(item) {
   resetPdfObservers();
   pdfState.renderToken++;
@@ -1465,7 +1579,11 @@ async function openViewer(item) {
       } catch {}
     }
     if (loadedText !== null) {
-      body.innerHTML = `<pre class="code-viewer"><code>${escapeHtml(loadedText)}</code></pre>`;
+      if ((item.n || "").toLowerCase().endsWith(".md")) {
+        body.innerHTML = `<article class="md-viewer">${renderMarkdownToHtml(loadedText)}</article>`;
+      } else {
+        body.innerHTML = `<pre class="code-viewer"><code>${escapeHtml(loadedText)}</code></pre>`;
+      }
     } else {
       body.innerHTML = `
         <div class="viewer-status">
@@ -1702,15 +1820,19 @@ async function renderPageIntoSlot(doc, pageNum, slot, token, showBadge) {
 
 function goToPdfPage(pageNum) {
   if (!pdfState.doc) return;
+  const oldPage = pdfState.page;
   const p = Math.max(1, Math.min(pdfState.doc.numPages, pageNum));
+  pdfState.programmaticScrollUntil = Date.now() + 700;
   syncActivePageUI(p);
   if (pdfState.continuous) {
     const slot = pdfState.slots.get(p);
     if (slot) {
-      slot.scrollIntoView({ behavior: "smooth", block: "start" });
+      const behavior = Math.abs(p - oldPage) <= 2 ? "smooth" : "instant";
+      slot.scrollIntoView({ behavior, block: "start" });
       if (!pdfState.renderedPages.has(p)) {
         pdfState.wantedPages.add(p);
         if (p + 1 <= pdfState.doc.numPages) pdfState.wantedPages.add(p + 1);
+        if (p > 1) pdfState.wantedPages.add(p - 1);
         pumpPdfRenderQueue(pdfState.doc, pdfState.renderToken);
       }
     }
@@ -1782,6 +1904,7 @@ function renderPdfThumbnails(doc, token) {
 
 function handleViewerScroll() {
   if (!pdfState.doc || !pdfState.continuous || !pdfState.slots.size) return;
+  if (Date.now() < pdfState.programmaticScrollUntil) return;
   if (pdfState.scrollRaf) return;
   pdfState.scrollRaf = requestAnimationFrame(() => {
     pdfState.scrollRaf = 0;
@@ -1884,16 +2007,48 @@ function bindGlobalEvents() {
     }
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "/" && document.activeElement.tagName !== "INPUT") {
+    const modalOpen = !document.getElementById("viewerModal").classList.contains("hidden");
+    const inInput = document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "TEXTAREA");
+    if (e.key === "/" && !inInput && !modalOpen) {
       e.preventDefault();
       searchInput.focus();
     } else if (e.key === "Escape") {
       document.getElementById("searchDropdown").classList.add("hidden");
       closeYearMenu();
-      if (!document.getElementById("viewerModal").classList.contains("hidden")) {
-        closeViewer();
+      if (modalOpen) closeViewer();
+    } else if (modalOpen && pdfState.doc && !inInput) {
+      if (e.key === "ArrowLeft" || e.key === "PageUp") {
+        e.preventDefault();
+        goToPdfPage(pdfState.page - 1);
+      } else if (e.key === "ArrowRight" || e.key === "PageDown") {
+        e.preventDefault();
+        goToPdfPage(pdfState.page + 1);
+      } else if (e.key === "+" || e.key === "=") {
+        e.preventDefault();
+        pdfState.scale = Math.min(2.5, +(pdfState.scale + 0.2).toFixed(2));
+        renderPdfView(pdfState.page);
+      } else if (e.key === "-") {
+        e.preventDefault();
+        pdfState.scale = Math.max(0.4, +(pdfState.scale - 0.2).toFixed(2));
+        renderPdfView(pdfState.page);
       }
     }
+  });
+
+  window.addEventListener("resize", () => {
+    if (!pdfState.doc || document.getElementById("viewerModal").classList.contains("hidden")) return;
+    clearTimeout(pdfState.resizeTimer);
+    pdfState.resizeTimer = setTimeout(() => {
+      if (!pdfState.doc) return;
+      const body = document.getElementById("viewerBody");
+      const availW = Math.max(280, (body.clientWidth || window.innerWidth) - (window.innerWidth <= 960 ? 16 : 48));
+      const maxDefault = window.innerWidth <= 960 ? 1.4 : 1.35;
+      const newScale = +Math.min(maxDefault, Math.max(0.45, availW / pdfState.baseWidth)).toFixed(2);
+      if (Math.abs(newScale - pdfState.scale) >= 0.08) {
+        pdfState.scale = newScale;
+        renderPdfView(pdfState.page);
+      }
+    }, 220);
   });
 
   document.getElementById("viewerCloseBtn").addEventListener("click", closeViewer);
@@ -1912,11 +2067,20 @@ function bindGlobalEvents() {
     if (!pdfState.doc || pdfState.page >= pdfState.doc.numPages) return;
     goToPdfPage(pdfState.page + 1);
   });
-  document.getElementById("pdfPageInput").addEventListener("change", (e) => {
+  const pageInput = document.getElementById("pdfPageInput");
+  pageInput.addEventListener("change", (e) => {
     if (!pdfState.doc) return;
     let p = parseInt(e.target.value, 10);
     if (isNaN(p)) p = 1;
     goToPdfPage(p);
+  });
+  pageInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      pageInput.blur();
+      let p = parseInt(pageInput.value, 10);
+      if (!isNaN(p)) goToPdfPage(p);
+    }
   });
   document.getElementById("pdfZoomIn").addEventListener("click", () => {
     pdfState.scale = Math.min(2.5, +(pdfState.scale + 0.2).toFixed(2));
