@@ -6,7 +6,7 @@
 
 ![Term](https://img.shields.io/badge/Term-Year1--Term2-0F172A?style=flat-square&labelColor=0284C7)
 ![Type](https://img.shields.io/badge/Credits-3.5-0F172A?style=flat-square&labelColor=0369A1)
-![Files](https://img.shields.io/badge/Files-831-0F172A?style=flat-square&labelColor=1D4ED8)
+![Files](https://img.shields.io/badge/Files-863-0F172A?style=flat-square&labelColor=1D4ED8)
 
 [返回 02-大一下](../README.md) · [返回仓库首页](../../README.md)
 
@@ -14,7 +14,7 @@
 
 ---
 
-**快速跳转**：[`01-课件讲义`](./01-%E8%AF%BE%E4%BB%B6%E8%AE%B2%E4%B9%89/)（51） · [`02-历年真题`](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/)（23） · [`03-笔记与习题`](./03-%E7%AC%94%E8%AE%B0%E4%B8%8E%E4%B9%A0%E9%A2%98/)（7） · [`04-实验与代码`](./04-%E5%AE%9E%E9%AA%8C%E4%B8%8E%E4%BB%A3%E7%A0%81/)（750）
+**快速跳转**：[`01-课件讲义`](./01-%E8%AF%BE%E4%BB%B6%E8%AE%B2%E4%B9%89/)（51） · [`02-历年真题`](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/)（23） · [`03-笔记与习题`](./03-%E7%AC%94%E8%AE%B0%E4%B8%8E%E4%B9%A0%E9%A2%98/)（8） · [`04-实验与代码`](./04-%E5%AE%9E%E9%AA%8C%E4%B8%8E%E4%BB%A3%E7%A0%81/)（781）
 
 ## 超大文件直链（> 45 MB · GitHub Releases）
 
@@ -44,6 +44,7 @@
 
 ### 03-笔记与习题（复习笔记与题解）
 
+- 📁 **[个人贡献/](./03-%E7%AC%94%E8%AE%B0%E4%B8%8E%E4%B9%A0%E9%A2%98/%E4%B8%AA%E4%BA%BA%E8%B4%A1%E7%8C%AE/)**（1 项）
 - 📄 [24数电复习1.pdf](./03-%E7%AC%94%E8%AE%B0%E4%B8%8E%E4%B9%A0%E9%A2%98/24%E6%95%B0%E7%94%B5%E5%A4%8D%E4%B9%A01.pdf)（0.9 MB）
 - 📄 [24数电复习2.pdf](./03-%E7%AC%94%E8%AE%B0%E4%B8%8E%E4%B9%A0%E9%A2%98/24%E6%95%B0%E7%94%B5%E5%A4%8D%E4%B9%A02.pdf)（2.9 MB）
 - 📄 [24数电复习3.pdf](./03-%E7%AC%94%E8%AE%B0%E4%B8%8E%E4%B9%A0%E9%A2%98/24%E6%95%B0%E7%94%B5%E5%A4%8D%E4%B9%A03.pdf)（2.1 MB）
@@ -56,4 +57,5 @@
 
 - 📁 **[01_实验指导书与报告模板/](./04-%E5%AE%9E%E9%AA%8C%E4%B8%8E%E4%BB%A3%E7%A0%81/01_%E5%AE%9E%E9%AA%8C%E6%8C%87%E5%AF%BC%E4%B9%A6%E4%B8%8E%E6%8A%A5%E5%91%8A%E6%A8%A1%E6%9D%BF/)**（7 项）
 - 📁 **[02_历届实验报告参考/](./04-%E5%AE%9E%E9%AA%8C%E4%B8%8E%E4%BB%A3%E7%A0%81/02_%E5%8E%86%E5%B1%8A%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A%E5%8F%82%E8%80%83/)**（57 项）
-- 📁 **[03_FPGA实验工程源码/](./04-%E5%AE%9E%E9%AA%8C%E4%B8%8E%E4%BB%A3%E7%A0%81/03_FPGA%E5%AE%9E%E9%AA%8C%E5%B7%A5%E7%A8%8B%E6%BA%90%E7%A0%81/)**（686 项）
+- 📁 **[03_FPGA实验工程源码/](./04-%E5%AE%9E%E9%AA%8C%E4%B8%8E%E4%BB%A3%E7%A0%81/03_FPGA%E5%AE%9E%E9%AA%8C%E5%B7%A5%E7%A8%8B%E6%BA%90%E7%A0%81/)**（712 项）
+- 📁 **[04_数字钟项目(wweiyi)/](./04-%E5%AE%9E%E9%AA%8C%E4%B8%8E%E4%BB%A3%E7%A0%81/04_%E6%95%B0%E5%AD%97%E9%92%9F%E9%A1%B9%E7%9B%AE%28wweiyi%29/)**（5 项）

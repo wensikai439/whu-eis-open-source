@@ -52,6 +52,13 @@
       </a><br />
       <sub><a href="https://diveintoeis.github.io">DiveIntoEIS</a></sub>
     </td>
+    <td align="center" width="120">
+      <a href="https://github.com/wweiyi2004">
+        <img src="https://github.com/wweiyi2004.png?size=120" width="60" height="60" alt="wweiyi2004" /><br />
+        <sub><b>wweiyi</b></sub>
+      </a><br />
+      <sub><a href="https://github.com/wweiyi2004/whu-eis-ai-materials">AI 试点班资料</a></sub>
+    </td>
   </tr>
 </table>
 
@@ -226,7 +233,7 @@
   </tbody>
 </table>
 
-> **快捷入口**：[📘 培养方案要点与通用实验报告模板](./00-%E5%9F%B9%E5%85%BB%E6%96%B9%E6%A1%88%E4%B8%8E%E6%8C%87%E5%8D%97/) · [📦 超过 45 MB 的扫描教材与大合集直链下载](./LARGE_FILES.md)
+> **快捷入口**：[📘 培养方案要点与推免加分细则](./00-%E5%9F%B9%E5%85%BB%E6%96%B9%E6%A1%88%E4%B8%8E%E6%8C%87%E5%8D%97/) · [🏆 推免学科竞赛目录](./09-%E5%AD%A6%E7%A7%91%E7%AB%9E%E8%B5%9B/) · [📦 超过 45 MB 的扫描教材与大合集直链下载](./LARGE_FILES.md)
 
 ---
 

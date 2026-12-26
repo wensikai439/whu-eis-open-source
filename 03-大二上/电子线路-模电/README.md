@@ -6,7 +6,7 @@
 
 ![Term](https://img.shields.io/badge/Term-Year2--Term1-0F172A?style=flat-square&labelColor=0284C7)
 ![Type](https://img.shields.io/badge/Credits-5.0-0F172A?style=flat-square&labelColor=0369A1)
-![Files](https://img.shields.io/badge/Files-305-0F172A?style=flat-square&labelColor=1D4ED8)
+![Files](https://img.shields.io/badge/Files-308-0F172A?style=flat-square&labelColor=1D4ED8)
 
 [返回 03-大二上](../README.md) · [返回仓库首页](../../README.md)
 
@@ -14,7 +14,7 @@
 
 ---
 
-**快速跳转**：[`01-课件讲义`](./01-%E8%AF%BE%E4%BB%B6%E8%AE%B2%E4%B9%89/)（31） · [`02-历年真题`](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/)（69） · [`03-笔记与习题`](./03-%E7%AC%94%E8%AE%B0%E4%B8%8E%E4%B9%A0%E9%A2%98/)（35） · [`04-实验与代码`](./04-%E5%AE%9E%E9%AA%8C%E4%B8%8E%E4%BB%A3%E7%A0%81/)（170）
+**快速跳转**：[`01-课件讲义`](./01-%E8%AF%BE%E4%BB%B6%E8%AE%B2%E4%B9%89/)（31） · [`02-历年真题`](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/)（69） · [`03-笔记与习题`](./03-%E7%AC%94%E8%AE%B0%E4%B8%8E%E4%B9%A0%E9%A2%98/)（35） · [`04-实验与代码`](./04-%E5%AE%9E%E9%AA%8C%E4%B8%8E%E4%BB%A3%E7%A0%81/)（173）
 
 ## 超大文件直链（> 45 MB · GitHub Releases）
 
@@ -50,3 +50,4 @@
 - 📁 **[03_模电实验三/](./04-%E5%AE%9E%E9%AA%8C%E4%B8%8E%E4%BB%A3%E7%A0%81/03_%E6%A8%A1%E7%94%B5%E5%AE%9E%E9%AA%8C%E4%B8%89/)**（21 项）
 - 📁 **[04_集成运放与综合实验/](./04-%E5%AE%9E%E9%AA%8C%E4%B8%8E%E4%BB%A3%E7%A0%81/04_%E9%9B%86%E6%88%90%E8%BF%90%E6%94%BE%E4%B8%8E%E7%BB%BC%E5%90%88%E5%AE%9E%E9%AA%8C/)**（52 项）
 - 📁 **[05_历届实验报告参考/](./04-%E5%AE%9E%E9%AA%8C%E4%B8%8E%E4%BB%A3%E7%A0%81/05_%E5%8E%86%E5%B1%8A%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A%E5%8F%82%E8%80%83/)**（54 项）
+- 📁 **[wweiyi实验报告/](./04-%E5%AE%9E%E9%AA%8C%E4%B8%8E%E4%BB%A3%E7%A0%81/wweiyi%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A/)**（3 项）
