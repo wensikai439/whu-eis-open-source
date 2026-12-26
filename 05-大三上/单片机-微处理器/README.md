@@ -6,7 +6,7 @@
 
 ![Term](https://img.shields.io/badge/Term-Year3--Term1-0F172A?style=flat-square&labelColor=0284C7)
 ![Type](https://img.shields.io/badge/Credits-2.5-0F172A?style=flat-square&labelColor=0369A1)
-![Files](https://img.shields.io/badge/Files-796-0F172A?style=flat-square&labelColor=1D4ED8)
+![Files](https://img.shields.io/badge/Files-797-0F172A?style=flat-square&labelColor=1D4ED8)
 
 [返回 05-大三上](../README.md) · [返回仓库首页](../../README.md)
 
@@ -14,7 +14,7 @@
 
 ---
 
-**快速跳转**：[`01-课件讲义`](./01-%E8%AF%BE%E4%BB%B6%E8%AE%B2%E4%B9%89/)（8） · [`02-历年真题`](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/)（10） · [`03-笔记与习题`](./03-%E7%AC%94%E8%AE%B0%E4%B8%8E%E4%B9%A0%E9%A2%98/)（5） · [`04-实验与代码`](./04-%E5%AE%9E%E9%AA%8C%E4%B8%8E%E4%BB%A3%E7%A0%81/)（773）
+**快速跳转**：[`01-课件讲义`](./01-%E8%AF%BE%E4%BB%B6%E8%AE%B2%E4%B9%89/)（9） · [`02-历年真题`](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/)（10） · [`03-笔记与习题`](./03-%E7%AC%94%E8%AE%B0%E4%B8%8E%E4%B9%A0%E9%A2%98/)（5） · [`04-实验与代码`](./04-%E5%AE%9E%E9%AA%8C%E4%B8%8E%E4%BB%A3%E7%A0%81/)（773）
 
 ## 超大文件直链（> 45 MB · GitHub Releases）
 
@@ -28,6 +28,7 @@
 ### 01-课件讲义（课件与教材）
 
 - 📁 **[2026授课课件/](./01-%E8%AF%BE%E4%BB%B6%E8%AE%B2%E4%B9%89/2026%E6%8E%88%E8%AF%BE%E8%AF%BE%E4%BB%B6/)**（6 项）
+- 📄 [ch4汇编语言程序设计知识.ppt](./01-%E8%AF%BE%E4%BB%B6%E8%AE%B2%E4%B9%89/ch4%E6%B1%87%E7%BC%96%E8%AF%AD%E8%A8%80%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E7%9F%A5%E8%AF%86.ppt)（0.3 MB）
 - 📄 [微处理器ppt.zip](./01-%E8%AF%BE%E4%BB%B6%E8%AE%B2%E4%B9%89/%E5%BE%AE%E5%A4%84%E7%90%86%E5%99%A8ppt.zip)（4.1 MB）
 - 📄 [电控培训2__单片机是一个巨大的皇宫.pptx](./01-%E8%AF%BE%E4%BB%B6%E8%AE%B2%E4%B9%89/%E7%94%B5%E6%8E%A7%E5%9F%B9%E8%AE%AD2__%E5%8D%95%E7%89%87%E6%9C%BA%E6%98%AF%E4%B8%80%E4%B8%AA%E5%B7%A8%E5%A4%A7%E7%9A%84%E7%9A%87%E5%AE%AB.pptx)（5.5 MB）
 
