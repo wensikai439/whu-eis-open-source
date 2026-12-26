@@ -726,6 +726,12 @@ function handleHashRoute() {
   const raw = decodeURIComponent(window.location.hash || "#/");
   closeMobileSidebar();
   closeYearMenu();
+  if (window._keepViewerOnce) {
+    window._keepViewerOnce = false;
+  } else {
+    const vm = document.getElementById("viewerModal");
+    if (vm && !vm.classList.contains("hidden")) closeViewer();
+  }
 
   if (raw === "#/" || raw === "" || raw === "#") {
     state.mode = "home";
@@ -1972,10 +1978,12 @@ function handleGlobalSearch(q) {
         const fileItem = matchedFiles[Number(btn.dataset.fidx)];
         const lastSlash = (fileItem.n || "").lastIndexOf("/");
         const subParam = lastSlash > 0 ? `&sub=${encodeURIComponent(fileItem.n.slice(0, lastSlash))}` : "";
-        navigateHash(`#/course/${encodeURIComponent(fileItem.courseId)}?folder=${encodeURIComponent(fileItem.b || "课件")}${subParam}`);
         if (canPreview(fileItem)) {
+          window._keepViewerOnce = true;
+          navigateHash(`#/course/${encodeURIComponent(fileItem.courseId)}?folder=${encodeURIComponent(fileItem.b || "课件")}${subParam}`);
           openViewer(fileItem);
         } else {
+          navigateHash(`#/course/${encodeURIComponent(fileItem.courseId)}?folder=${encodeURIComponent(fileItem.b || "课件")}${subParam}`);
           showToast("正在通过加速通道开始下载…");
           window.location.href = getEdgeUrl(fileItem, true);
         }
@@ -2559,6 +2567,39 @@ async function pumpPdfRenderQueue(doc, token) {
 
 async function renderPageIntoSlot(doc, pageNum, slot, token, showBadge) {
   if (!doc || token !== pdfState.renderToken || pdfState.doc !== doc) return;
+
+  // Instant <10ms synchronous reopen hit from cached Page-1 bitmap!
+  const cacheKey = pdfState.currentItem && pdfState.currentItem.p;
+  const cachedEntry = cacheKey ? _pdfDocCache.get(cacheKey) : null;
+  if (
+    pageNum === 1 &&
+    cachedEntry &&
+    cachedEntry.p1 &&
+    Math.abs(cachedEntry.p1.scale - pdfState.scale) < 0.01
+  ) {
+    const snap = cachedEntry.p1;
+    const canvas = document.createElement("canvas");
+    canvas.className = "pdf-page-canvas";
+    canvas.width = snap.canvas.width;
+    canvas.height = snap.canvas.height;
+    canvas.style.width = `${snap.cssW}px`;
+    canvas.style.height = `${snap.cssH}px`;
+    const ctx = canvas.getContext("2d", { alpha: false });
+    ctx.drawImage(snap.canvas, 0, 0);
+    slot.style.width = `${snap.cssW}px`;
+    slot.style.height = `${snap.cssH}px`;
+    slot.innerHTML = "";
+    slot.appendChild(canvas);
+    if (showBadge) {
+      const badge = document.createElement("span");
+      badge.className = "pdf-page-badge";
+      badge.textContent = `1 / ${doc.numPages}`;
+      slot.appendChild(badge);
+    }
+    pdfState.renderedPages.add(1);
+    return;
+  }
+
   const page = await doc.getPage(pageNum);
   if (token !== pdfState.renderToken || pdfState.doc !== doc) return;
   const maxDpr = window.innerWidth <= 960 ? 1.75 : 2;
@@ -2580,6 +2621,14 @@ async function renderPageIntoSlot(doc, pageNum, slot, token, showBadge) {
   ctx.scale(dpr, dpr);
   await page.render({ canvasContext: ctx, viewport }).promise;
   if (token !== pdfState.renderToken || pdfState.doc !== doc) return;
+
+  if (pageNum === 1 && cachedEntry) {
+    const snapCanvas = document.createElement("canvas");
+    snapCanvas.width = canvas.width;
+    snapCanvas.height = canvas.height;
+    snapCanvas.getContext("2d", { alpha: false }).drawImage(canvas, 0, 0);
+    cachedEntry.p1 = { canvas: snapCanvas, scale: pdfState.scale, cssW, cssH };
+  }
 
   slot.style.width = `${cssW}px`;
   slot.style.height = `${cssH}px`;

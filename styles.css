@@ -1087,6 +1087,8 @@ button:active:not(:disabled),
 
 .qq-qr-img {
   width: 100%;
+  height: auto;
+  aspect-ratio: 720 / 1278;
   display: block;
   border-radius: 11px;
 }
@@ -1298,6 +1300,8 @@ button:active:not(:disabled),
 
 .hero-visual img {
   width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
   display: block;
   object-fit: cover;
 }
@@ -1601,7 +1605,7 @@ button:active:not(:disabled),
 
 .sem-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 14px;
   align-items: stretch;
 }
