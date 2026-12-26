@@ -4,7 +4,7 @@
 
 电子系统综合设计、DSP 技术与应用
 
-![Term](https://img.shields.io/badge/Term-Year3-Term1-0F172A?style=flat-square&labelColor=0284C7)
+![Term](https://img.shields.io/badge/Term-Year3--Term1-0F172A?style=flat-square&labelColor=0284C7)
 ![Type](https://img.shields.io/badge/Credits-2.0-0F172A?style=flat-square&labelColor=0369A1)
 ![Files](https://img.shields.io/badge/Files-1-0F172A?style=flat-square&labelColor=1D4ED8)
 

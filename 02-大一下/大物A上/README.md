@@ -4,7 +4,7 @@
 
 大学物理 A（上）（力学与热学）
 
-![Term](https://img.shields.io/badge/Term-Year1-Term2-0F172A?style=flat-square&labelColor=0284C7)
+![Term](https://img.shields.io/badge/Term-Year1--Term2-0F172A?style=flat-square&labelColor=0284C7)
 ![Type](https://img.shields.io/badge/Credits-4.0-0F172A?style=flat-square&labelColor=0369A1)
 ![Files](https://img.shields.io/badge/Files-44-0F172A?style=flat-square&labelColor=1D4ED8)
 

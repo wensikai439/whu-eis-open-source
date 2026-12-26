@@ -4,7 +4,7 @@
 
 大三上学期专业核心课与选修课资料，涵盖数字信号处理（DSP）、通信原理、单片机、信息论、集成电路设计等。
 
-![Semester](https://img.shields.io/badge/Term-Year3-Term1-0F172A?style=flat-square&labelColor=0284C7)
+![Semester](https://img.shields.io/badge/Term-Year3--Term1-0F172A?style=flat-square&labelColor=0284C7)
 
 <p><a href="../04-%E5%A4%A7%E4%BA%8C%E4%B8%8B/">← 大二下（含暑 2）</a> · <a href="../README.md">返回首页</a> · <a href="https://whu-eis-courseware.pages.dev/">在线资料站</a> · <a href="../LARGE_FILES.md">超大教材包</a> · <a href="../06-%E5%A4%A7%E4%B8%89%E4%B8%8B/">大三下（含暑 3） →</a></p>
 

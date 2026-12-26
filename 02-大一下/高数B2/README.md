@@ -4,7 +4,7 @@
 
 高等数学 B2（多元微积分、级数、常微分方程）
 
-![Term](https://img.shields.io/badge/Term-Year1-Term2-0F172A?style=flat-square&labelColor=0284C7)
+![Term](https://img.shields.io/badge/Term-Year1--Term2-0F172A?style=flat-square&labelColor=0284C7)
 ![Type](https://img.shields.io/badge/Credits-5.0-0F172A?style=flat-square&labelColor=0369A1)
 ![Files](https://img.shields.io/badge/Files-31-0F172A?style=flat-square&labelColor=1D4ED8)
 

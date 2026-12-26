@@ -4,7 +4,7 @@
 
 微机原理与接口技术（汇编与接口芯片）
 
-![Term](https://img.shields.io/badge/Term-Year2-Term2-0F172A?style=flat-square&labelColor=0284C7)
+![Term](https://img.shields.io/badge/Term-Year2--Term2-0F172A?style=flat-square&labelColor=0284C7)
 ![Type](https://img.shields.io/badge/Credits-2.5-0F172A?style=flat-square&labelColor=0369A1)
 ![Files](https://img.shields.io/badge/Files-180-0F172A?style=flat-square&labelColor=1D4ED8)
 

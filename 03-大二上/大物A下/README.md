@@ -4,7 +4,7 @@
 
 大学物理 A（下）（电磁学、光学、近代物理）
 
-![Term](https://img.shields.io/badge/Term-Year2-Term1-0F172A?style=flat-square&labelColor=0284C7)
+![Term](https://img.shields.io/badge/Term-Year2--Term1-0F172A?style=flat-square&labelColor=0284C7)
 ![Type](https://img.shields.io/badge/Credits-4.0-0F172A?style=flat-square&labelColor=0369A1)
 ![Files](https://img.shields.io/badge/Files-276-0F172A?style=flat-square&labelColor=1D4ED8)
 

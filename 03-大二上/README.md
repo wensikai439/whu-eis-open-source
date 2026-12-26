@@ -4,7 +4,7 @@
 
 大二上学期核心专业基础课资料，涵盖电子线路（模电）、数学物理方法、工程随机数学、大物A下与大物实验等。
 
-![Semester](https://img.shields.io/badge/Term-Year2-Term1-0F172A?style=flat-square&labelColor=0284C7)
+![Semester](https://img.shields.io/badge/Term-Year2--Term1-0F172A?style=flat-square&labelColor=0284C7)
 
 <p><a href="../02-%E5%A4%A7%E4%B8%80%E4%B8%8B/">← 大一下（含暑 1）</a> · <a href="../README.md">返回首页</a> · <a href="https://whu-eis-courseware.pages.dev/">在线资料站</a> · <a href="../LARGE_FILES.md">超大教材包</a> · <a href="../04-%E5%A4%A7%E4%BA%8C%E4%B8%8B/">大二下（含暑 2） →</a></p>
 

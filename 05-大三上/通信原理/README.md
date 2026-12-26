@@ -4,7 +4,7 @@
 
 模拟/数字调制、信道编码与 17–25 年真题
 
-![Term](https://img.shields.io/badge/Term-Year3-Term1-0F172A?style=flat-square&labelColor=0284C7)
+![Term](https://img.shields.io/badge/Term-Year3--Term1-0F172A?style=flat-square&labelColor=0284C7)
 ![Type](https://img.shields.io/badge/Credits-3.0-0F172A?style=flat-square&labelColor=0369A1)
 ![Files](https://img.shields.io/badge/Files-71-0F172A?style=flat-square&labelColor=1D4ED8)
 

@@ -4,7 +4,7 @@
 
 第三学期程序设计实践（MFC/串口/网络通信）与工程训练
 
-![Term](https://img.shields.io/badge/Term-Year1-Term2-0F172A?style=flat-square&labelColor=0284C7)
+![Term](https://img.shields.io/badge/Term-Year1--Term2-0F172A?style=flat-square&labelColor=0284C7)
 ![Type](https://img.shields.io/badge/Credits-2.0%2B-0F172A?style=flat-square&labelColor=0369A1)
 ![Files](https://img.shields.io/badge/Files-167-0F172A?style=flat-square&labelColor=1D4ED8)
 

@@ -70,10 +70,10 @@
   <thead>
     <tr>
       <th align="center" width="11%">学期</th>
-      <th align="left" width="38%">专必</th>
-      <th align="left" width="23%">专选</th>
+      <th align="left" width="36%">专必</th>
+      <th align="left" width="22%">专选</th>
       <th align="left" width="20%">公必</th>
-      <th align="left" width="8%">公选</th>
+      <th align="left" width="11%">公选</th>
     </tr>
   </thead>
   <tbody>

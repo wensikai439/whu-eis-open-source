@@ -4,7 +4,7 @@
 
 大一下学期及第一学年暑期实践课程资料，涵盖数字系统基础（数电）、高数B2、大物A上、程序设计实践等。
 
-![Semester](https://img.shields.io/badge/Term-Year1-Term2-0F172A?style=flat-square&labelColor=0284C7)
+![Semester](https://img.shields.io/badge/Term-Year1--Term2-0F172A?style=flat-square&labelColor=0284C7)
 
 <p><a href="../01-%E5%A4%A7%E4%B8%80%E4%B8%8A/">← 大一上</a> · <a href="../README.md">返回首页</a> · <a href="https://whu-eis-courseware.pages.dev/">在线资料站</a> · <a href="../LARGE_FILES.md">超大教材包</a> · <a href="../03-%E5%A4%A7%E4%BA%8C%E4%B8%8A/">大二上 →</a></p>
 

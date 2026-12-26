@@ -4,7 +4,7 @@
 
 大三下学期及第三学年暑期课程资料，涵盖电信网、天线原理、射频电路、深度学习、计算机网络、无线通信与嵌入式等。
 
-![Semester](https://img.shields.io/badge/Term-Year3-Term2-0F172A?style=flat-square&labelColor=0284C7)
+![Semester](https://img.shields.io/badge/Term-Year3--Term2-0F172A?style=flat-square&labelColor=0284C7)
 
 <p><a href="../05-%E5%A4%A7%E4%B8%89%E4%B8%8A/">← 大三上</a> · <a href="../README.md">返回首页</a> · <a href="https://whu-eis-courseware.pages.dev/">在线资料站</a> · <a href="../LARGE_FILES.md">超大教材包</a> · <a href="../07-%E5%A4%A7%E5%9B%9B%E4%B8%8A/">大四上 →</a></p>
 

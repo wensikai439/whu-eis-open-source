@@ -4,7 +4,7 @@
 
 大四上学期企业实习、科研训练与高年级专业选修课资料目录，欢迎高年级同学补充共建。
 
-![Semester](https://img.shields.io/badge/Term-Year4-Term1-0F172A?style=flat-square&labelColor=0284C7)
+![Semester](https://img.shields.io/badge/Term-Year4--Term1-0F172A?style=flat-square&labelColor=0284C7)
 
 <p><a href="../06-%E5%A4%A7%E4%B8%89%E4%B8%8B/">← 大三下（含暑 3）</a> · <a href="../README.md">返回首页</a> · <a href="https://whu-eis-courseware.pages.dev/">在线资料站</a> · <a href="../LARGE_FILES.md">超大教材包</a> · <a href="../08-%E5%A4%A7%E5%9B%9B%E4%B8%8B/">大四下 →</a></p>
 

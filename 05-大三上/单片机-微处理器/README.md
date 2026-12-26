@@ -4,7 +4,7 @@
 
 微处理器与系统设计（51/STM32 模板与题解）
 
-![Term](https://img.shields.io/badge/Term-Year3-Term1-0F172A?style=flat-square&labelColor=0284C7)
+![Term](https://img.shields.io/badge/Term-Year3--Term1-0F172A?style=flat-square&labelColor=0284C7)
 ![Type](https://img.shields.io/badge/Credits-2.5-0F172A?style=flat-square&labelColor=0369A1)
 ![Files](https://img.shields.io/badge/Files-787-0F172A?style=flat-square&labelColor=1D4ED8)
 

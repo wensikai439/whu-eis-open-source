@@ -4,7 +4,7 @@
 
 毛泽东思想和中国特色社会主义理论体系概论
 
-![Term](https://img.shields.io/badge/Term-Year2-Term1-0F172A?style=flat-square&labelColor=0284C7)
+![Term](https://img.shields.io/badge/Term-Year2--Term1-0F172A?style=flat-square&labelColor=0284C7)
 ![Type](https://img.shields.io/badge/Credits-2.5-0F172A?style=flat-square&labelColor=0369A1)
 ![Files](https://img.shields.io/badge/Files-44-0F172A?style=flat-square&labelColor=1D4ED8)
 

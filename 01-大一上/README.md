@@ -4,7 +4,7 @@
 
 大一上学期基础公共课与专业实践入门资料，涵盖高数B1、线代A、C++程序设计、电工电子实验等。
 
-![Semester](https://img.shields.io/badge/Term-Year1-Term1-0F172A?style=flat-square&labelColor=0284C7)
+![Semester](https://img.shields.io/badge/Term-Year1--Term1-0F172A?style=flat-square&labelColor=0284C7)
 
 <p><a href="../README.md">返回首页</a> · <a href="https://whu-eis-courseware.pages.dev/">在线资料站</a> · <a href="../LARGE_FILES.md">超大教材包</a> · <a href="../02-%E5%A4%A7%E4%B8%80%E4%B8%8B/">大一下（含暑 1） →</a></p>
 
