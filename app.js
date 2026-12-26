@@ -902,11 +902,15 @@ function buildPersonalNotesHtml(course, contribs) {
       <div id="personalNotesFiles" class="author-notes-list">${sectionsHtml}</div>`;
   }
 
+  const headerAiBtn = filtered.length
+    ? `<button type="button" class="ai-prompt-btn compact-ai" data-ai-course="${escapeHtml(course.id)}">🤖 发给你的 AI</button>`
+    : "";
+
   return `
     <div class="personal-zone">
       <div class="personal-head">
         <h3>✨ 个人笔记贡献区</h3>
-        <button type="button" class="ai-prompt-btn compact-ai" data-ai-course="${escapeHtml(course.id)}">🤖 发给你的 AI</button>
+        ${headerAiBtn}
       </div>
       <div class="grade-pills">${gradeTabsHtml}</div>
       ${bodyHtml}
