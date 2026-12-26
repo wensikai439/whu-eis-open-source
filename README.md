@@ -119,7 +119,7 @@
       <td align="center" valign="middle"><b><a href="./02-%E5%A4%A7%E4%B8%80%E4%B8%8B/">大一下</a></b><br /><sub>含暑 1</sub></td>
       <td valign="top">
         <a href="./02-%E5%A4%A7%E4%B8%80%E4%B8%8B/%E6%95%B0%E5%AD%97%E7%B3%BB%E7%BB%9F%E5%9F%BA%E7%A1%80-%E6%95%B0%E7%94%B5/">数字系统基础-数电</a> ·
-        <a href="./02-%E5%A4%A7%E4%B8%80%E4%B8%8B/%E6%9A%911-%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E5%AE%9E%E8%B7%B5/">暑1-程序设计实践</a>
+        <a href="./02-%E5%A4%A7%E4%B8%80%E4%B8%8B/%E6%9A%911-%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E5%AE%9E%E8%B7%B5/">暑1-程序设计实践</a> · <a href="./02-%E5%A4%A7%E4%B8%80%E4%B8%8B/%E6%9A%911-%E5%B7%A5%E7%A8%8B%E8%AE%AD%E7%BB%83-SmartCar/">暑1-工程训练-SmartCar</a>
       </td>
       <td valign="top">
         <a href="./02-%E5%A4%A7%E4%B8%80%E4%B8%8B/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE/">算法与数据</a> ·
