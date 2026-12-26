@@ -44,7 +44,7 @@ function buildAiContributePrompt(prefillCourse = "") {
   const courseHint = prefillCourse ? `\n- 若用户要贡献的正是「${prefillCourse}」，请默认帮其定位到该课程目录。` : "";
   return `请你帮我把学习资料自动整理并提交 Pull Request 到武汉大学电子信息学院开源课程仓库：https://github.com/wensikai439/whu-eis-open-source （默认分支 main）。
 
-请严格按以下步骤执行：
+请严格按以下步骤执行，确保目录整洁、分类无重复、年份清晰、零垃圾文件：
 
 ### 第一步：一次性向我确认必要信息（只问一次，尽量简短）
 1. 我本地要上传的文件或文件夹路径；
@@ -57,19 +57,30 @@ function buildAiContributePrompt(prefillCourse = "") {
    - 【展示昵称】
    - 【GitHub 用户名】（用于自动拉取头像 https://github.com/<username>.png?size=160 及主页链接；若我想用本地自定义头像，请帮我压缩后放到 assets/avatars/<id>.jpg）
    - 【笔记标题或一句话简介】（可选）
+5. 若上传的是【历年真题】且部分图片/文件从文件名或首页看不出年份，请一并向我确认每份试卷对应的具体年份与考试类型（期末 / 期中 / 专项题库）。
 
-### 第二步：本地整理、清洗与按规范归档
-1. 使用 gh CLI 或 git 将 wensikai439/whu-eis-open-source Fork 到我的账号下并基于最新 main 创建特性分支（如 contrib/<github用户名>-<课程名>）。注意仓库含大文件，建议用浅克隆 + 稀疏检出（git clone --depth=1 --filter=blob:none --sparse）避免拉取整个仓库耗时。
-2. 自动清洗我要提交的文件：
-   - 剔除 .vs/、Debug/、Release/、x64/、__pycache__/、output_files/、*.pch、*.sdf、*.obj、~$*、desktop.ini、.DS_Store 等临时/编译垃圾；
-   - 提醒我检查文件名和内容中是否包含不愿公开的学号、手机号等个人隐私；
+### 第二步：拉取仓库、清洗文件并严格按分类规范归档
+1. 使用 gh CLI 或 git 将 wensikai439/whu-eis-open-source Fork 到我的账号下并基于最新 main 创建特性分支（如 contrib/<github用户名>-<课程名>）。仓库含较多资料，请用浅克隆 + 稀疏检出（git clone --depth=1 --filter=blob:none --sparse）仅检出目标课程目录及根目录元文件，避免全量拉取耗时。
+2. 先查看目标课程已有目录结构与文件清单，**绝不上传已存在的重复文件**，也**绝不新建语义重复的子文件夹**（例如已有「期末试卷」时不要再建「往年真题汇总」「试卷图片合集」等重复分类）。
+3. 自动清洗我要提交的文件：
+   - 剔除 .vs/、Debug/、Release/、x64/、__pycache__/、output_files/、db/、incremental_db/、*.pch、*.sdf、*.obj、~$*、desktop.ini、.DS_Store 等临时/编译垃圾；
+   - 修复可能的编码乱码文件名，去掉多余的 _2 / 副本 后缀；
+   - 提醒我检查文件名与文档内是否包含不愿公开的学号、手机号、真实姓名等个人隐私；
    - 若有单个文件超过 45 MB，不要强行提交到 Git，改为在 PR 描述中注明，并提醒我加 QQ 群 1075072637 联系维护者挂入 Release（v1.0-large-files）。
-3. 严格按以下路径放置文件：
-   - 个人笔记：<学期>/<课程名>/03-笔记与习题/个人贡献/<年级>/<GitHub用户名>/
-   - 课件讲义：<学期>/<课程名>/01-课件讲义/
-   - 历年真题：<学期>/<课程名>/02-历年真题/
-   - 公共笔记习题：<学期>/<课程名>/03-笔记与习题/
-   - 实验与代码：<学期>/<课程名>/04-实验与代码/
+4. **严格按以下各目录专属铁律归档（非常重要！）**：
+   - **【02-历年真题】年份整理与防重复铁律**：
+     1. 必须先核实每一份试卷的**准确四位年份**（优先从文件名、PDF 首页/页眉、Word 标题识别，无法识别再问我）；
+     2. 仅使用互斥的一级分类目录：\`期末试卷\` / \`期中试卷\` / \`专项题库\` / \`考研真题\`（若该课程仅有期末卷，则直接放年份子目录，不套多余一层）；纯复习提纲、复习总结或知识点笔记一律放 \`03-笔记与习题\`，不得混入真题目录；
+     3. 按年份归档并统一以四位年份开头命名：单年试卷放入 \`<年份>年/\`（如 \`2026年/2026年_<课程名>期末试卷.pdf\`、\`2026年/2026年_<课程名>期末试卷（参考答案）.pdf\`）；跨年打包合集放 \`多年合集/\`；确实无法考证年份的放 \`未标注年份/\`；
+     4. 若目标年份目录已有原卷而本次补充的是答案或更高清版本，归入同一年份目录并在文件名注明 \`（参考答案）\` / \`（高清版）\`；
+     5. 网站会自动按**最新年份置顶（从新到旧）**排序展示，规范标注四位年份即可确保新卷自动排在最上方。
+   - **【01-课件讲义】按老师/来源分层**：
+     - 必须按授课老师或课件来源分好子文件夹（如 \`01_本校授课课件/<老师名>PPT/\`、\`02_名师与拓展课件/\`、\`03_电子教材/\`），禁止把几十份散乱 PDF 直接平铺在根目录。
+   - **【03-笔记与习题】区分个人贡献与公共资料**：
+     - 个人笔记统一放：\`<学期>/<课程名>/03-笔记与习题/个人贡献/<年级>/<GitHub用户名>/\`；
+     - 公共复习讲义与课后答案按主题建简洁子文件夹（如 \`01_复习课与笔记/\`、\`02_课后习题解答/\`）。
+   - **【04-实验与代码】按实验/项目独立建目录**：
+     - 每个实验报告或工程项目放入独立子文件夹（如 \`01_实验课教程/\`、\`02_实验一/\`），不将大量截图与源码直接散堆在顶层。
 
 ### 第三步：同步更新贡献者元数据与致谢头像（非常关键！）
 1. 编辑仓库根目录的 contributors.json：
@@ -96,14 +107,14 @@ function buildAiContributePrompt(prefillCourse = "") {
          }
        ]
      }
-   - 合并进 main 后，网站会自动读取 contributors.json，按年级渲染我的头像并支持点击头像直达我的笔记区域。
+   - 若本次上传的是个人笔记，合并进 main 后网站会自动读取 contributors.json，按年级展示我的头像并支持点击直达我的笔记区域。
 2. 编辑仓库根目录 README.md 的「## 致谢」区块：若尚未包含我的头像，按注释中的 <td> 模板补上我的 GitHub 头像与昵称。
-3. 校验 contributors.json 为合法 JSON、所有路径真实存在且不含超过 45 MB 的文件。
+3. 校验 contributors.json 为合法 JSON、所有路径真实存在、真题年份标注准确且不含超过 45 MB 的文件。
 
 ### 第四步：一键提交并发起 Pull Request
-1. 执行 git add、git commit（清晰说明贡献年级、课程与内容）并 git push 到我的 Fork 分支；
-2. 使用 gh pr create 向 wensikai439/whu-eis-open-source 的 main 分支创建 Pull Request，在 PR 正文里列出：贡献者年级/昵称、所属课程、新增文件清单与自检结果；
-3. 将创建成功的 PR 链接发给我；如果我电脑暂未登录 GitHub / 无法创建 PR，请把整理好的文件夹打包好，并提醒我直接加入 QQ 群 1075072637 发给管理员代传。`;
+1. 执行 git add、git commit（清晰说明贡献年级、课程、资料年份与内容）并 git push 到我的 Fork 分支；
+2. 使用 gh pr create 向 wensikai439/whu-eis-open-source 的 main 分支创建 Pull Request，在 PR 正文里列出：贡献者年级/昵称、所属课程、新增/整理的年份与文件清单、去重与隐私自检结果；
+3. 将创建成功的 PR 链接发给我；如果我电脑暂未登录 GitHub / 无法创建 PR，请帮我把按上述规范整理好、标清年份的文件夹打包，并提醒我加入 QQ 群 1075072637 发给管理员代传。`;
 }
 
 async function copyText(text, okMsg) {
@@ -270,7 +281,7 @@ async function loadContributors() {
 async function init() {
   try {
     const [catRes] = await Promise.all([
-      fetch("./data/catalog.json?v=13"),
+      fetch("./data/catalog.json?v=15"),
       loadContributors(),
     ]);
     CATALOG = await catRes.json();
@@ -737,9 +748,44 @@ function renderCourseContent(course) {
     html += `<h3 class="section-subhead">📚 往届整理与公共习题</h3>`;
   }
 
+  const isExamFolder = state.activeFolder === "真题";
+  const examCatRank = { "期末试卷": 1, "期中试卷": 2, "专项题库": 3, "考研真题": 4 };
+  const extractLatestYear = (name) => {
+    const m4 = name.match(/(?:^|[^0-9])(199\d|20[012]\d)(?:[^0-9]|$)/g);
+    if (m4) {
+      const yrs = m4.map((s) => Number(s.replace(/\D/g, ""))).filter((y) => y >= 1990 && y <= 2035);
+      if (yrs.length) return Math.max(...yrs);
+    }
+    const m2 = name.match(/(?:^|[^0-9])(\d{2})[-~～—](\d{2})(?:[^0-9]|$)/);
+    if (m2) {
+      const a = Number(m2[1]), b = Number(m2[2]);
+      if (b === a + 1 && a >= 0 && a <= 35) return 2000 + b;
+    }
+    return 0;
+  };
+  const examRankTuple = (name) => {
+    if (examCatRank[name]) return [0, examCatRank[name], 0];
+    if (/^\d{4}年$/.test(name)) return [1, -parseInt(name, 10), 0];
+    if (name.includes("多年合集") || /^\d{4}[-~]\d{4}/.test(name)) return [2, 0, 0];
+    if (name.includes("未标注年份")) return [3, 0, 0];
+    const yr = extractLatestYear(name);
+    if (yr > 0) return [1, -yr, 1];
+    return [2, 0, 1];
+  };
+  const compareNames = (a, b) => {
+    if (isExamFolder) {
+      const ra = examRankTuple(a);
+      const rb = examRankTuple(b);
+      for (let i = 0; i < 3; i++) {
+        if (ra[i] !== rb[i]) return ra[i] - rb[i];
+      }
+    }
+    return a.localeCompare(b, "zh-CN", { numeric: true });
+  };
+
   if (subDirCounts.size > 0) {
     const subCards = [...subDirCounts.entries()]
-      .sort((a, b) => a[0].localeCompare(b[0], "zh-CN", { numeric: true }))
+      .sort((a, b) => compareNames(a[0], b[0]))
       .map(
         ([sname]) => `
         <button type="button" class="subfolder-card" data-sub="${escapeHtml(prefix + sname)}">
@@ -754,7 +800,7 @@ function renderCourseContent(course) {
     html += `<div class="subfolder-grid">${subCards}</div>`;
   }
 
-  directFiles.sort((a, b) => a.displayName.localeCompare(b.displayName, "zh-CN", { numeric: true }));
+  directFiles.sort((a, b) => compareNames(a.displayName, b.displayName));
   const slice = directFiles.slice(0, state.visibleLimit);
   if (slice.length > 0) {
     html += `<div id="folderFileList" class="file-list">${slice.map((it, i) => buildFileRowHtml(it, i, it.displayName)).join("")}</div>`;
