@@ -5,7 +5,7 @@
 第三学期程序设计实践（MFC/串口/网络通信）与工程训练
 
 ![Term](https://img.shields.io/badge/Term-Year1--Term2-0F172A?style=flat-square&labelColor=0284C7)
-![Type](https://img.shields.io/badge/Credits-2.0%2B-0F172A?style=flat-square&labelColor=0369A1)
+![Type](https://img.shields.io/badge/Credits-2.0-0F172A?style=flat-square&labelColor=0369A1)
 ![Files](https://img.shields.io/badge/Files-167-0F172A?style=flat-square&labelColor=1D4ED8)
 
 [返回 02-大一下](../README.md) · [返回仓库首页](../../README.md)
@@ -26,4 +26,4 @@
 
 ### 04-实验与代码（实验报告与代码）
 
-- 📁 **[程序设计实践/](./04-%E5%AE%9E%E9%AA%8C%E4%B8%8E%E4%BB%A3%E7%A0%81/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E5%AE%9E%E8%B7%B5/)**（164 项） · [425-蒋明-代码](./04-%E5%AE%9E%E9%AA%8C%E4%B8%8E%E4%BB%A3%E7%A0%81/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E5%AE%9E%E8%B7%B5/425-%E8%92%8B%E6%98%8E-%E4%BB%A3%E7%A0%81/) / [c语言作业](./04-%E5%AE%9E%E9%AA%8C%E4%B8%8E%E4%BB%A3%E7%A0%81/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E5%AE%9E%E8%B7%B5/c%E8%AF%AD%E8%A8%80%E4%BD%9C%E4%B8%9A/) / [MFCApplication3](./04-%E5%AE%9E%E9%AA%8C%E4%B8%8E%E4%BB%A3%E7%A0%81/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E5%AE%9E%E8%B7%B5/MFCApplication3/) / [代码（第二个学长版本）](./04-%E5%AE%9E%E9%AA%8C%E4%B8%8E%E4%BB%A3%E7%A0%81/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E5%AE%9E%E8%B7%B5/%E4%BB%A3%E7%A0%81%EF%BC%88%E7%AC%AC%E4%BA%8C%E4%B8%AA%E5%AD%A6%E9%95%BF%E7%89%88%E6%9C%AC%EF%BC%89/)
+- 📁 **[程序设计实践/](./04-%E5%AE%9E%E9%AA%8C%E4%B8%8E%E4%BB%A3%E7%A0%81/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E5%AE%9E%E8%B7%B5/)**（164 项）
