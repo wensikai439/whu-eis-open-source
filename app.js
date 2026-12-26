@@ -666,21 +666,11 @@ function renderCourseContent(course) {
       const hasPersonal = fm.key === "笔记";
       if (count === 0 && !hasPersonal) return;
 
-      let pillText = `${count} 份资料`;
-      if (fm.key === "笔记") {
-        pillText = contribs.length > 0
-          ? `${contribs.length} 位同学笔记 · ${count} 份公共`
-          : (count > 0 ? `含个人贡献区 · ${count} 份` : "含个人笔记贡献区");
-      } else if (fm.key === "大包") {
-        pillText = `${count} 份大包`;
-      }
-
       folderCards.push(`
         <button type="button" class="folder-card" data-folder="${fm.key}">
           <span class="folder-ico ${fm.cls}" aria-hidden="true">${fm.icon}</span>
           <span class="folder-info">
             <span class="folder-name">${fm.title}</span>
-            <span class="folder-pill">${pillText}</span>
           </span>
           <span class="folder-arrow">›</span>
         </button>
@@ -751,10 +741,10 @@ function renderCourseContent(course) {
     const subCards = [...subDirCounts.entries()]
       .sort((a, b) => a[0].localeCompare(b[0], "zh-CN"))
       .map(
-        ([sname, cnt]) => `
+        ([sname]) => `
         <button type="button" class="subfolder-card" data-sub="${escapeHtml(prefix + sname)}">
           <span class="subfolder-left"><span>📁</span><span>${escapeHtml(sname)}</span></span>
-          <span class="folder-pill">${cnt}</span>
+          <span class="folder-arrow">›</span>
         </button>`
       )
       .join("");
