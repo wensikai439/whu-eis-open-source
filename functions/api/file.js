@@ -81,6 +81,8 @@ export async function onRequest(context) {
   const releaseAsset = url.searchParams.get("release");
   const isDownload = url.searchParams.get("dl") === "1";
   const customName = url.searchParams.get("name");
+  const rawRef = url.searchParams.get("ref") || "";
+  const ref = /^[0-9a-f]{7,40}$/i.test(rawRef) ? rawRef : BRANCH;
 
   let upstreamUrl = "";
   let fileName = "file";
@@ -89,7 +91,7 @@ export async function onRequest(context) {
     if (relPath.includes("..") || relPath.startsWith("/") || relPath.includes("\\")) {
       return new Response("Invalid path", { status: 400, headers: corsHeaders() });
     }
-    upstreamUrl = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${encodePathSegments(relPath)}`;
+    upstreamUrl = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${ref}/${encodePathSegments(relPath)}`;
     fileName = customName || relPath.split("/").pop() || "file";
   } else if (releaseAsset) {
     if (!/^[A-Za-z0-9._-]+$/.test(releaseAsset)) {
@@ -108,11 +110,16 @@ export async function onRequest(context) {
     upstreamHeaders.set("Range", rangeHeader);
   }
 
+  const isLiveMeta = relPath === "contributors.json";
+  const okTtl = isLiveMeta ? 60 : 86400;
   const fetchOpts = {
     method: request.method,
     headers: upstreamHeaders,
     redirect: "follow",
-    cf: { cacheEverything: true, cacheTtl: 86400 },
+    cf: {
+      cacheEverything: true,
+      cacheTtlByStatus: { "200-299": okTtl, "400-499": 0, "500-599": 0 },
+    },
   };
 
   let upstreamRes = null;
@@ -122,9 +129,9 @@ export async function onRequest(context) {
     upstreamRes = null;
   }
 
-  // Fallback to jsDelivr if raw.githubusercontent.com returned 5xx or failed
-  if ((!upstreamRes || upstreamRes.status >= 500) && relPath) {
-    const jsdUrl = `https://cdn.jsdelivr.net/gh/${OWNER}/${REPO}@${BRANCH}/${encodePathSegments(relPath)}`;
+  // Fallback to jsDelivr if raw.githubusercontent.com failed or returned 404/5xx
+  if ((!upstreamRes || (!upstreamRes.ok && upstreamRes.status !== 206)) && relPath) {
+    const jsdUrl = `https://cdn.jsdelivr.net/gh/${OWNER}/${REPO}@${ref}/${encodePathSegments(relPath)}`;
     try {
       const alt = await fetch(jsdUrl, fetchOpts);
       if (alt.ok || alt.status === 206) upstreamRes = alt;
@@ -132,13 +139,16 @@ export async function onRequest(context) {
   }
 
   if (!upstreamRes) {
-    return new Response("Upstream fetch error", { status: 502, headers: corsHeaders() });
+    return new Response("Upstream fetch error", {
+      status: 502,
+      headers: { ...corsHeaders(), "Cache-Control": "no-store" },
+    });
   }
 
   if (!upstreamRes.ok && upstreamRes.status !== 206) {
     return new Response(`Upstream returned ${upstreamRes.status}`, {
       status: upstreamRes.status,
-      headers: corsHeaders(),
+      headers: { ...corsHeaders(), "Cache-Control": "no-store" },
     });
   }
 
@@ -148,7 +158,7 @@ export async function onRequest(context) {
 
   outHeaders.set("Content-Type", isDownload ? "application/octet-stream" : detectedMime);
   outHeaders.set("Accept-Ranges", upstreamRes.headers.get("Accept-Ranges") || "bytes");
-  outHeaders.set("Cache-Control", "public, max-age=86400, s-maxage=86400");
+  outHeaders.set("Cache-Control", `public, max-age=${okTtl}, s-maxage=${okTtl}`);
 
   for (const h of ["Content-Length", "Content-Range", "ETag", "Last-Modified"]) {
     const val = upstreamRes.headers.get(h);

@@ -167,6 +167,7 @@ function getEdgeUrl(item, forceDownload = false) {
     params.set("release", extractReleaseAssetName(item.r));
   } else {
     params.set("path", item.p);
+    if (CATALOG && CATALOG.rev) params.set("ref", CATALOG.rev);
   }
   const baseName = (item.n || "file").split("/").pop();
   params.set("name", baseName);
@@ -176,12 +177,14 @@ function getEdgeUrl(item, forceDownload = false) {
 
 function getRawDirectUrl(item) {
   if (item.r) return item.r;
-  return `https://raw.githubusercontent.com/${CATALOG.repo}/${CATALOG.branch}/${encodePath(item.p)}`;
+  const ref = (CATALOG && CATALOG.rev) || CATALOG.branch;
+  return `https://raw.githubusercontent.com/${CATALOG.repo}/${ref}/${encodePath(item.p)}`;
 }
 
 function getJsDelivrUrl(item) {
   if (item.r || (item.s && item.s > 19.5)) return null;
-  return `https://cdn.jsdelivr.net/gh/${CATALOG.repo}@${CATALOG.branch}/${encodePath(item.p)}`;
+  const ref = (CATALOG && CATALOG.rev) || CATALOG.branch;
+  return `https://cdn.jsdelivr.net/gh/${CATALOG.repo}@${ref}/${encodePath(item.p)}`;
 }
 
 function getPreviewCandidates(item) {
@@ -281,7 +284,7 @@ async function loadContributors() {
 async function init() {
   try {
     const [catRes] = await Promise.all([
-      fetch("./data/catalog.json?v=15"),
+      fetch("./data/catalog.json?v=16"),
       loadContributors(),
     ]);
     CATALOG = await catRes.json();
