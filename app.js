@@ -1906,8 +1906,8 @@ function renderContribute() {
         <div class="qq-qr-pair">
           <button type="button" id="qqQrTrigger" class="qq-qr-wrap" title="点击放大开源共创群二维码">
             <picture>
-              <source srcset="./assets/qq-group-qr.webp" type="image/webp" />
-              <img class="qq-qr-img" src="./assets/qq-group-qr.jpg" alt="WHU-EIS 开源共创 QQ 群二维码 1075072637" width="720" height="1278" loading="lazy" />
+              <source srcset="./assets/qq-group-qr.webp?v=33" type="image/webp" />
+              <img class="qq-qr-img" src="./assets/qq-group-qr.jpg?v=33" alt="WHU-EIS 开源共创 QQ 群二维码 1075072637" width="720" height="1279" loading="lazy" />
             </picture>
           </button>
           <button type="button" id="qqQrTrigger2" class="qq-qr-wrap" title="点击放大电信地空资料群二维码">
@@ -1934,7 +1934,7 @@ function renderContribute() {
   document.getElementById("copyQqBtn2").addEventListener("click", () => copyText(QQ_GROUP_2, `✅ 已复制资料群号 ${QQ_GROUP_2}`));
 
   document.getElementById("qqQrTrigger").addEventListener("click", () => {
-    openQrLightbox("./assets/qq-group-qr.jpg", `WHU-EIS 开源共创 QQ 群（${QQ_GROUP}）`);
+    openQrLightbox("./assets/qq-group-qr.jpg?v=33", `WHU-EIS 开源共创 QQ 群（${QQ_GROUP}）`);
   });
   document.getElementById("qqQrTrigger2").addEventListener("click", () => {
     openQrLightbox("./assets/qq-group-qr-2.jpg", `WHU 电信地空往年资料群（${QQ_GROUP_2}）`);
@@ -1955,7 +1955,7 @@ function renderContribute() {
   });
 }
 
-function openQrLightbox(src = "./assets/qq-group-qr.jpg", title = `WHU-EIS 开源共创 QQ 群（${QQ_GROUP}）`) {
+function openQrLightbox(src = "./assets/qq-group-qr.jpg?v=33", title = `WHU-EIS 开源共创 QQ 群（${QQ_GROUP}）`) {
   galleryState = { items: [], index: -1 };
   const modal = document.getElementById("viewerModal");
   document.getElementById("viewerTitle").textContent = title;
