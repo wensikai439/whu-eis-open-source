@@ -91,6 +91,123 @@ const FRIEND_LINKS = [
   },
 ];
 
+const COMPETITION_POLICY_PDF = {
+  n: "电子信息学院2026届推免综合素质测评及学术活动加分指导意见.pdf",
+  b: "指南",
+  k: "pdf",
+  s: 0.24,
+  p: "00-培养方案与指南/电子信息学院2026届推免综合素质测评及学术活动加分指导意见.pdf",
+};
+
+// Strictly sourced from 《电子信息学院 2026 届推免研究生学术活动加分学科竞赛级别列表》
+const COMPETITION_GROUPS = [
+  {
+    tier: "Ⅰ 类",
+    code: "Ⅰ",
+    tagCls: "comp-t1",
+    maxLabel: "最高 10 分",
+    national: "特/一等 10 分 · 二等 6 分 · 三等 3 分",
+    provincial: "特/一等 3 分 · 二等 2 分 · 三等 1 分",
+    rule: "Ⅰ 类竞赛排名前 5 计分，不同赛事最高累计 10 分；国一及以上排名前 5 按学术活动加分 10 分满分计算；队长计满分，其余主力队员按 95% 计分。",
+    items: [
+      { id: "nuedc", name: "全国大学生电子设计竞赛", host: true },
+      { id: "cisc", name: "中国国际大学生创新大赛", host: false },
+      { id: "tiaozhanbei-acad-main", name: "“挑战杯”全国大学生课外学术科技作品竞赛（主赛道）", host: false },
+      { id: "tiaozhanbei-biz-main", name: "“挑战杯”中国大学生创业计划竞赛（主赛道）", host: false },
+      { id: "cumcm", name: "全国大学生数学建模竞赛", host: false, extra: "数模系列竞赛限计一项（取最高不累加）。" },
+    ],
+  },
+  {
+    tier: "Ⅱ1 级",
+    code: "Ⅱ1",
+    tagCls: "comp-t21",
+    maxLabel: "最高 5 分",
+    national: "特/一等 5 分 · 二等 3 分 · 三等 2 分",
+    provincial: "特/一等 1.5 分 · 二等 1 分 · 三等 0.5 分",
+    rule: "Ⅱ 类竞赛排名前 3 计分，不同 Ⅱ 类赛事累计最高不超过 8 分；队长计满分，其余主力队员按 95% 计分。",
+    items: [
+      { id: "nuedc-embedded", name: "全国大学生电子设计竞赛-嵌入式系统专题邀请赛", host: true },
+      { id: "nuedc-analog", name: "全国大学生电子设计竞赛-模拟电子系统设计专题邀请赛", host: true },
+      { id: "nuedc-frontier", name: "全国大学生电子设计竞赛-信息科技前沿专题邀请赛", host: true },
+      { id: "optdesign", name: "全国大学生光电设计竞赛", host: true },
+    ],
+  },
+  {
+    tier: "Ⅱ2 级",
+    code: "Ⅱ2",
+    tagCls: "comp-t22",
+    maxLabel: "最高 3 分",
+    national: "特/一等 3 分 · 二等 2 分 · 三等 1 分",
+    provincial: "特/一等 1 分 · 二等 0.5 分 · 三等 0.1 分",
+    rule: "Ⅱ 类竞赛排名前 3 计分，不同 Ⅱ 类赛事累计最高不超过 8 分；全国大学生创新创业训练计划年会展示入围项目按 Ⅱ2 类国家级一等奖计分。",
+    items: [
+      { id: "ciciec", name: "全国大学生集成电路创新创业大赛", host: true },
+      { id: "socchina", name: "全国大学生嵌入式芯片与系统设计竞赛", host: true },
+      { id: "ict-comp", name: "全国大学生新一代信息通信技术大赛", host: true },
+      { id: "tiaozhanbei-acad-sub", name: "“挑战杯”全国大学生课外学术科技作品竞赛（分赛道）", host: false },
+      { id: "tiaozhanbei-biz-sub", name: "“挑战杯”中国大学生创业计划竞赛（分赛道）", host: false },
+      { id: "smartcar", name: "全国大学生智能汽车竞赛", host: false },
+      { id: "jsjds", name: "中国大学生计算机设计大赛", host: false },
+      { id: "icpc-ccpc", name: "国际（全国）大学生程序设计竞赛（ACM/ICPC，CCPC）", host: false },
+    ],
+  },
+  {
+    tier: "Ⅱ3 级",
+    code: "Ⅱ3",
+    tagCls: "comp-t23",
+    maxLabel: "最高 2 分",
+    national: "特/一等 2 分 · 二等 1.5 分 · 三等 0.5 分",
+    provincial: "特/一等 0.5 分 · 二等 0.1 分 · 三等 0 分",
+    rule: "Ⅱ 类竞赛排名前 3 计分，不同 Ⅱ 类赛事累计最高不超过 8 分；队长计满分，其余主力队员按 95% 计分。",
+    items: [
+      { id: "ciscn", name: "全国大学生信息安全竞赛", host: false },
+      { id: "gongxun", name: "全国大学生工程训练综合能力竞赛", host: false },
+      { id: "robocon", name: "全国大学生机器人大赛", host: false },
+      { id: "robocup", name: "中国机器人大赛暨 RoboCup 机器人世界杯中国赛", host: false },
+      { id: "mcm-icm", name: "美国大学生数学建模竞赛", host: false, extra: "O / F / M 奖按省级一等奖加分，H 奖按省级二等奖加分，其余奖项不计分；数模系列限计一项。" },
+      { id: "fltrp", name: "外研社杯全国大学生英语系列赛", host: false, extra: "英语系列竞赛限计一项（取最高不累加）。" },
+    ],
+  },
+  {
+    tier: "Ⅱ4 级",
+    code: "Ⅱ4",
+    tagCls: "comp-t24",
+    maxLabel: "省部级最高 1.5 分",
+    national: "不适用（省级赛事）",
+    provincial: "特/一等 1.5 分 · 二等 1 分 · 三等 0.1 分",
+    rule: "Ⅱ 类竞赛排名前 3 计分，不同 Ⅱ 类赛事累计最高不超过 8 分；同类竞赛奖项取最高不累加。",
+    items: [
+      { id: "hubei-nuedc", name: "湖北省大学生电子设计竞赛", host: false },
+    ],
+  },
+  {
+    tier: "Ⅱ5 级",
+    code: "Ⅱ5",
+    tagCls: "comp-t25",
+    maxLabel: "最高 1 分",
+    national: "特/一等 1 分 · 二等 0.5 分 · 三等 0.1 分",
+    provincial: "0 分",
+    rule: "2022 年及以前学校立项的其他赛事（参赛当年为学校立项赛事），以及 2023 年及以后学校认定的其他赛事（含全国大学生数学竞赛决赛按国奖/湖北省按省奖、NECCS 全国总决赛按国奖等细则条款）。",
+    items: [
+      { id: "whu-recognized-other", name: "学校立项 / 认定的其他赛事", host: false, extra: "全国大学生数学竞赛注明“决赛”按国家级、注明“湖北省”按省级；全国大学生英语竞赛（NECCS）全国总决赛按国家级计分。" },
+    ],
+  },
+];
+
+const ALL_COMPETITIONS = COMPETITION_GROUPS.flatMap((g) =>
+  g.items.map((it) => ({
+    ...it,
+    tier: g.tier,
+    code: g.code,
+    tagCls: g.tagCls,
+    maxLabel: g.maxLabel,
+    national: g.national,
+    provincial: g.provincial,
+    rule: g.rule,
+    searchKey: `${it.name} ${g.tier} ${g.code} 竞赛 保研 推免 ${it.host ? "学院承办" : ""}`.toLowerCase(),
+  }))
+);
+
 // Full turnkey prompt copied silently when user clicks "发给你的 AI"
 function buildAiContributePrompt(prefillCourse = "") {
   const courseHint = prefillCourse ? `\n- 若用户要贡献的正是「${prefillCourse}」，请默认帮其定位到该课程目录。` : "";
@@ -340,7 +457,7 @@ async function loadContributors() {
     return;
   }
   try {
-    const r = await fetch("./data/contributors.json?v=22");
+    const r = await fetch("./data/contributors.json?v=23");
     if (r.ok) {
       const data = await r.json();
       if (Array.isArray(data.contributors)) {
@@ -355,7 +472,7 @@ async function loadContributors() {
 async function init() {
   try {
     const [catRes] = await Promise.all([
-      fetch("./data/catalog.json?v=22"),
+      fetch("./data/catalog.json?v=23"),
       loadContributors(),
     ]);
     CATALOG = await catRes.json();
@@ -526,6 +643,19 @@ function handleHashRoute() {
     window.scrollTo({ top: 0, behavior: "instant" });
     return;
   }
+  if (raw.startsWith("#/competition/")) {
+    const compId = raw.slice("#/competition/".length).split("?")[0];
+    const comp = ALL_COMPETITIONS.find((x) => x.id === compId);
+    if (comp) {
+      state.mode = "competition";
+      state.activeCourseId = null;
+      updateTopNavActive();
+      renderSidebar();
+      renderCompetition(comp);
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return;
+    }
+  }
   if (raw === "#/guide") {
     state.mode = "guide";
     state.activeCourseId = null;
@@ -664,6 +794,25 @@ function renderHome() {
     })
     .join("");
 
+  const compCards = COMPETITION_GROUPS.map((grp) => {
+    const chips = grp.items
+      .map(
+        (it) => `
+        <button type="button" class="mini-course-chip ${grp.tagCls}" data-comp-id="${escapeHtml(it.id)}">
+          ${escapeHtml(it.name)}${it.host ? " · 院办" : ""}
+        </button>`
+      )
+      .join("");
+    return `
+      <div class="sem-bento">
+        <div class="sem-bento-title">
+          <span>${escapeHtml(grp.tier)}</span>
+          <span class="cat-label ${grp.tagCls}">${escapeHtml(grp.maxLabel)}</span>
+        </div>
+        <div class="chip-wrap">${chips}</div>
+      </div>`;
+  }).join("");
+
   stage.innerHTML = `
     ${renderYearBannerHtml()}
     <section class="bento-card home-hero">
@@ -678,6 +827,10 @@ function renderHome() {
             <span>🔗 友情链接</span>
             <span class="friends-entry-arrow" aria-hidden="true">→</span>
           </a>
+          <button type="button" id="homeCompJumpBtn" class="friends-entry-btn comp-entry-btn">
+            <span>🏆 学科竞赛</span>
+            <span class="friends-entry-arrow" aria-hidden="true">↓</span>
+          </button>
         </div>
       </div>
       <div class="hero-visual">
@@ -697,13 +850,40 @@ function renderHome() {
       </div>
       <div class="sem-grid">${semCards}</div>
     </section>
+
+    <section id="home-competitions" class="bento-card">
+      <div class="section-heading">
+        <h2>🏆 学科竞赛</h2>
+        <button type="button" id="openCompPolicyBtn" class="friends-entry-btn">📄 推免竞赛加分细则</button>
+      </div>
+      <div class="comp-grid">${compCards}</div>
+    </section>
   `;
 
-  stage.querySelectorAll(".mini-course-chip").forEach((btn) => {
+  stage.querySelectorAll(".mini-course-chip[data-cid]").forEach((btn) => {
     btn.addEventListener("click", () => {
       navigateHash(`#/course/${encodeURIComponent(btn.dataset.cid)}`);
     });
   });
+
+  stage.querySelectorAll(".mini-course-chip[data-comp-id]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      navigateHash(`#/competition/${encodeURIComponent(btn.dataset.compId)}`);
+    });
+  });
+
+  const compJumpBtn = document.getElementById("homeCompJumpBtn");
+  if (compJumpBtn) {
+    compJumpBtn.addEventListener("click", () => {
+      const target = document.getElementById("home-competitions");
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
+  const policyBtn = document.getElementById("openCompPolicyBtn");
+  if (policyBtn) {
+    policyBtn.addEventListener("click", () => openViewer(COMPETITION_POLICY_PDF));
+  }
 }
 
 // ================= Course View (Folder Browser + Personal Notes Zone) =================
@@ -1307,6 +1487,91 @@ function openQrLightbox(src = "./assets/qq-group-qr.jpg", title = `WHU-EIS 开�
   document.body.style.overflow = "hidden";
 }
 
+function renderCompetition(comp) {
+  const stage = document.getElementById("mainStage");
+  const compFiles = (CATALOG.competitions && CATALOG.competitions[comp.id]) || [];
+  const hostTag = comp.host ? `<span class="big-tag comp-host-tag">学院承办 · 有参赛分</span>` : "";
+
+  const filesHtml = compFiles.length
+    ? `<div id="compFileList" class="file-list">${compFiles.map((it, i) => buildFileRowHtml(it, i)).join("")}</div>`
+    : `<div class="empty-box">
+        <h3>暂未收录本赛事备赛资料 🏆</h3>
+        <p>欢迎获奖或参赛过的同学把历年赛题、备赛教程、硬件/代码模板或经验总结分享出来！</p>
+        <button type="button" class="ai-prompt-btn" id="compAiBtn">🤖 发给你的 AI</button>
+      </div>`;
+
+  stage.innerHTML = `
+    <section class="bento-card course-hero">
+      <div class="course-hero-left">
+        <h1>${escapeHtml(comp.name)}</h1>
+        <span class="big-tag ${comp.tagCls}">${escapeHtml(comp.tier)}</span>
+        ${hostTag}
+      </div>
+      <a href="#comp-reviews" class="primary-btn" id="jumpCompReviewBtn">💬 经验与组队</a>
+    </section>
+
+    <section class="bento-card">
+      <div class="section-heading">
+        <h2>🏅 推免加分标准（2026 届细则）</h2>
+        <button type="button" id="compPolicyPreviewBtn" class="friends-entry-btn">📄 查看细则原件</button>
+      </div>
+      <div class="comp-score-grid">
+        <div class="comp-score-box">
+          <span class="cat-label cat-专必">国家级奖项</span>
+          <p>${escapeHtml(comp.national)}</p>
+        </div>
+        <div class="comp-score-box">
+          <span class="cat-label cat-公必">省部级奖项</span>
+          <p>${escapeHtml(comp.provincial)}</p>
+        </div>
+      </div>
+      <div class="notice-pill" style="margin-top:12px;">
+        ${escapeHtml(comp.rule)}${comp.extra ? " " + escapeHtml(comp.extra) : ""}${comp.host ? " 本赛事由电子信息学院承办，成功参赛未获奖可按细则计 0.05 分/项（最多 2 项）。" : ""}
+      </div>
+    </section>
+
+    <section class="bento-card">
+      <div class="section-heading">
+        <h2>📂 赛题与备赛资料</h2>
+      </div>
+      ${filesHtml}
+    </section>
+
+    <section id="comp-reviews" class="bento-card giscus-card">
+      <div class="section-heading">
+        <h2>💬 参赛经验与组队讨论</h2>
+        <a class="secondary-btn" href="https://github.com/${GISCUS_CONFIG.repo}/discussions" target="_blank" rel="noopener">前往 Discussions</a>
+      </div>
+      <div class="giscus-tip">
+        欢迎用 GitHub 账号分享 <b>${escapeHtml(comp.name)}</b> 的备赛路线、校赛选拔时间、指导老师建议或发起组队交流。
+      </div>
+      <div id="giscusMount"></div>
+    </section>
+  `;
+
+  document.getElementById("jumpCompReviewBtn").addEventListener("click", (e) => {
+    e.preventDefault();
+    document.getElementById("comp-reviews").scrollIntoView({ behavior: "smooth" });
+  });
+  document.getElementById("compPolicyPreviewBtn").addEventListener("click", () => openViewer(COMPETITION_POLICY_PDF));
+
+  if (compFiles.length) {
+    bindFileRowEvents(document.getElementById("compFileList"), compFiles);
+  } else {
+    const aiBtn = document.getElementById("compAiBtn");
+    if (aiBtn) {
+      aiBtn.addEventListener("click", () =>
+        copyText(
+          buildAiContributePrompt(`09-学科竞赛/${comp.name}`),
+          "✅ 已复制 AI 贡献指令！直接粘贴发给你的 AI 即可一键上传本赛事资料"
+        )
+      );
+    }
+  }
+
+  mountGiscus(`09-学科竞赛/${comp.name}`);
+}
+
 function renderFriends() {
   const stage = document.getElementById("mainStage");
   const cardsHtml = FRIEND_LINKS.map(
@@ -1481,10 +1746,12 @@ function handleGlobalSearch(q) {
     matchAll(`${c.name} ${c.cat} ${c.semLabel}`.toLowerCase())
   ).slice(0, 8);
 
+  const matchedComps = ALL_COMPETITIONS.filter((cp) => matchAll(cp.searchKey)).slice(0, 6);
+
   const matchedFiles = ALL_FILES_FLAT.filter((f) => matchAll(f.searchKey)).slice(0, 20);
 
-  if (!matchedCourses.length && !matchedFiles.length) {
-    dd.innerHTML = `<div class="empty-box" style="padding:18px;"><h3>没找到匹配内容</h3><p>换个关键词试试，比如“信号”“2024”“模电”。</p></div>`;
+  if (!matchedCourses.length && !matchedComps.length && !matchedFiles.length) {
+    dd.innerHTML = `<div class="empty-box" style="padding:18px;"><h3>没找到匹配内容</h3><p>换个关键词试试，比如“信号”“电赛”“2024”。</p></div>`;
     dd.classList.remove("hidden");
     return;
   }
@@ -1498,6 +1765,19 @@ function handleGlobalSearch(q) {
         <button type="button" class="sr-item" data-type="course" data-cid="${escapeHtml(c.id)}">
           <span class="sr-name">📚 ${escapeHtml(c.name)}</span>
           <span class="sr-course-pill cat-${c.cat}">${c.cat} · ${escapeHtml(c.semLabel)}</span>
+        </button>`
+      )
+      .join("");
+  }
+
+  if (matchedComps.length) {
+    html += `<span class="sr-group-title">学科竞赛</span>`;
+    html += matchedComps
+      .map(
+        (cp) => `
+        <button type="button" class="sr-item" data-type="comp" data-comp-id="${escapeHtml(cp.id)}">
+          <span class="sr-name">🏆 ${escapeHtml(cp.name)}</span>
+          <span class="sr-course-pill ${cp.tagCls}">${escapeHtml(cp.tier)}</span>
         </button>`
       )
       .join("");
@@ -1525,6 +1805,8 @@ function handleGlobalSearch(q) {
       document.getElementById("globalSearch").value = "";
       if (btn.dataset.type === "course") {
         navigateHash(`#/course/${encodeURIComponent(btn.dataset.cid)}`);
+      } else if (btn.dataset.type === "comp") {
+        navigateHash(`#/competition/${encodeURIComponent(btn.dataset.compId)}`);
       } else {
         const fileItem = matchedFiles[Number(btn.dataset.fidx)];
         const lastSlash = (fileItem.n || "").lastIndexOf("/");

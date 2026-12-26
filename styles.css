@@ -1340,36 +1340,85 @@ button:active:not(:disabled),
 .friends-entry-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  background: linear-gradient(135deg, #EDE7FF 0%, #FFE4EE 100%);
+  gap: 7px;
+  background: #F6F2FF;
   color: var(--ink-strong);
   border: 2px solid var(--border);
   border-radius: var(--radius-pill);
-  padding: 9px 18px;
-  font-size: 15px;
-  font-weight: 900;
+  padding: 8px 16px;
+  font-size: 14.5px;
+  font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 4px 0 var(--border);
-  transition: transform 0.18s var(--spring), box-shadow 0.18s, background 0.16s;
+  box-shadow: none;
+  transition: transform 0.16s var(--spring), box-shadow 0.16s, background 0.14s;
+}
+
+.friends-entry-btn.comp-entry-btn {
+  background: #FFF6E0;
 }
 
 .friends-entry-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 0 var(--border);
+  background: #FFEAF2;
+  box-shadow: 0 3px 0 var(--shadow-soft);
+}
+
+.friends-entry-btn.comp-entry-btn:hover {
+  background: #FEF0C7;
 }
 
 .friends-entry-btn:active {
-  transform: translateY(1px);
-  box-shadow: 0 2px 0 var(--border);
+  transform: translateY(0);
+  box-shadow: none;
 }
 
 .friends-entry-arrow {
   display: inline-block;
-  transition: transform 0.18s var(--spring);
+  transition: transform 0.16s var(--spring);
 }
 
 .friends-entry-btn:hover .friends-entry-arrow {
-  transform: translateX(3px);
+  transform: translateX(2px);
+}
+
+/* ================= Competitions Section ================= */
+.comp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
+.comp-t1  { background: #FFE4EE; color: #9F1239; }
+.comp-t21 { background: #EDE7FF; color: #4C1D95; }
+.comp-t22 { background: #DCEBFF; color: #0E2A66; }
+.comp-t23 { background: #D5F8EA; color: #065F46; }
+.comp-t24 { background: #FEF1C4; color: #7C3A03; }
+.comp-t25 { background: #FFEDD5; color: #9A3412; }
+.comp-host-tag { background: #D5F8EA; color: #065F46; }
+
+.comp-score-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.comp-score-box {
+  background: #FFFDFB;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.comp-score-box p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink-strong);
+  line-height: 1.5;
 }
 
 /* ================= Friends Page ================= */
@@ -2417,6 +2466,11 @@ button:active:not(:disabled),
     gap: 14px;
   }
   .friends-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .comp-grid,
+  .comp-score-grid {
     grid-template-columns: 1fr;
     gap: 12px;
   }
