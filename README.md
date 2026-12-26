@@ -192,6 +192,7 @@
       <td valign="top">
         <a href="./05-%E5%A4%A7%E4%B8%89%E4%B8%8A/%E9%9B%86%E6%88%90%E7%94%B5%E8%B7%AF%E8%AE%BE%E8%AE%A1/">集成电路设计</a> ·
         <a href="./05-%E5%A4%A7%E4%B8%89%E4%B8%8A/%E5%85%89%E9%80%9A%E4%BF%A1%E6%8A%80%E6%9C%AF/">光通信技术</a> ·
+        <a href="./05-%E5%A4%A7%E4%B8%89%E4%B8%8A/%E5%85%89%E7%94%B5%E7%B3%BB%E7%BB%9F%E7%BB%BC%E5%90%88%E8%AE%BE%E8%AE%A1%E4%B8%8E%E8%AE%AD%E7%BB%83/">光电系统综合设计与训练</a> ·
         <a href="./05-%E5%A4%A7%E4%B8%89%E4%B8%8A/%E7%A7%91%E5%AD%A6%E8%AE%A1%E7%AE%97%E6%96%B9%E6%B3%95/">科学计算方法</a> ·
         <a href="./05-%E5%A4%A7%E4%B8%89%E4%B8%8A/%E7%94%B5%E5%AD%90%E7%B3%BB%E7%BB%9F%E7%BB%BC%E5%90%88%E8%AE%BE%E8%AE%A1/">电子系统综合设计</a> ·
         <a href="./05-%E5%A4%A7%E4%B8%89%E4%B8%8A/%E6%B5%8B%E6%8E%A7%E7%94%B5%E8%B7%AF%E4%B8%8E%E8%AF%AF%E5%B7%AE%E7%90%86%E8%AE%BA/">测控电路与误差理论</a>
