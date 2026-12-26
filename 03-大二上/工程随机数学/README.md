@@ -6,7 +6,7 @@
 
 ![Term](https://img.shields.io/badge/Term-Year2--Term1-0F172A?style=flat-square&labelColor=0284C7)
 ![Type](https://img.shields.io/badge/Credits-3.0-0F172A?style=flat-square&labelColor=0369A1)
-![Files](https://img.shields.io/badge/Files-222-0F172A?style=flat-square&labelColor=1D4ED8)
+![Files](https://img.shields.io/badge/Files-223-0F172A?style=flat-square&labelColor=1D4ED8)
 
 [返回 03-大二上](../README.md) · [返回仓库首页](../../README.md)
 
@@ -14,7 +14,7 @@
 
 ---
 
-**快速跳转**：[`01-课件讲义`](./01-%E8%AF%BE%E4%BB%B6%E8%AE%B2%E4%B9%89/)（80） · [`02-历年真题`](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/)（64） · [`03-笔记与习题`](./03-%E7%AC%94%E8%AE%B0%E4%B8%8E%E4%B9%A0%E9%A2%98/)（78）
+**快速跳转**：[`01-课件讲义`](./01-%E8%AF%BE%E4%BB%B6%E8%AE%B2%E4%B9%89/)（80） · [`02-历年真题`](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/)（65） · [`03-笔记与习题`](./03-%E7%AC%94%E8%AE%B0%E4%B8%8E%E4%B9%A0%E9%A2%98/)（78）
 
 ## 超大文件直链（> 45 MB · GitHub Releases）
 
@@ -46,7 +46,7 @@
 - 📁 **[2013年/](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/2013%E5%B9%B4/)**（2 项）
 - 📁 **[2012年/](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/2012%E5%B9%B4/)**（4 项）
 - 📁 **[2011年/](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/2011%E5%B9%B4/)**（3 项）
-- 📁 **[多年合集/](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/%E5%A4%9A%E5%B9%B4%E5%90%88%E9%9B%86/)**（3 项）
+- 📁 **[多年合集/](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/%E5%A4%9A%E5%B9%B4%E5%90%88%E9%9B%86/)**（4 项）
 - 📁 **[未标注年份/](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/%E6%9C%AA%E6%A0%87%E6%B3%A8%E5%B9%B4%E4%BB%BD/)**（17 项）
 
 ### 03-笔记与习题（复习笔记与题解）

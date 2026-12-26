@@ -6,7 +6,7 @@
 
 ![Term](https://img.shields.io/badge/Term-Year2--Term1-0F172A?style=flat-square&labelColor=0284C7)
 ![Type](https://img.shields.io/badge/Credits-4.0-0F172A?style=flat-square&labelColor=0369A1)
-![Files](https://img.shields.io/badge/Files-276-0F172A?style=flat-square&labelColor=1D4ED8)
+![Files](https://img.shields.io/badge/Files-277-0F172A?style=flat-square&labelColor=1D4ED8)
 
 [返回 03-大二上](../README.md) · [返回仓库首页](../../README.md)
 
@@ -14,7 +14,7 @@
 
 ---
 
-**快速跳转**：[`01-课件讲义`](./01-%E8%AF%BE%E4%BB%B6%E8%AE%B2%E4%B9%89/)（42） · [`02-历年真题`](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/)（201） · [`03-笔记与习题`](./03-%E7%AC%94%E8%AE%B0%E4%B8%8E%E4%B9%A0%E9%A2%98/)（33）
+**快速跳转**：[`01-课件讲义`](./01-%E8%AF%BE%E4%BB%B6%E8%AE%B2%E4%B9%89/)（42） · [`02-历年真题`](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/)（202） · [`03-笔记与习题`](./03-%E7%AC%94%E8%AE%B0%E4%B8%8E%E4%B9%A0%E9%A2%98/)（33）
 
 ## 超大文件直链（> 45 MB · GitHub Releases）
 
@@ -34,7 +34,7 @@
 
 ### 02-历年真题（期中/期末真题）
 
-- 📁 **[期末试卷/](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/%E6%9C%9F%E6%9C%AB%E8%AF%95%E5%8D%B7/)**（128 项）
+- 📁 **[期末试卷/](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/%E6%9C%9F%E6%9C%AB%E8%AF%95%E5%8D%B7/)**（129 项）
 - 📁 **[期中试卷/](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/%E6%9C%9F%E4%B8%AD%E8%AF%95%E5%8D%B7/)**（45 项）
 - 📁 **[专项题库/](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/%E4%B8%93%E9%A1%B9%E9%A2%98%E5%BA%93/)**（28 项）
 

@@ -1,0 +1,46 @@
+ADC                      进位加法                       ADC   AL，BL
+ADD                     不进位加法                     ADD  AL，BL
+AND                     逻辑与（乘）                 AND  AX，0F0FH
+CALL                     过程调用                       CALL  500MS
+CLD                       清方向标志，地址增量   CLD
+CLI                         中断标志清0                 CLI
+CMP                      比较                              CMP    AL，80                 
+DEC                       减量指令，自减              DEC    AL 
+DIV                   AX    无符号数除法                  DIV     源
+HLT                       停机                               HLT
+IDIV                  AX    整数除法（带符号数除法 IDIV    源
+IMUL                    整数乘法（带符号乘法AX*   IMUL BL
+IN                         输入                               IN   BX，CL
+INC                       自增                               INC   AL
+INT                       引发中断                         INT   21H
+IRET                     中断返回
+JA JAE JZ...           高于转移  高于等于转移 结果为零转移  JA JAE JZ    NEXT
+LEA                      取有效地址                      LEA     BX，[SI]
+LOOP                   循环至CX=0                    LOOP  AGAIN 
+MOV                   赋值                                 MOV   AX,80H
+MUL                     无符号数乘法 AX*            MUL     BL
+NEG                      求补码                             NEG     AL
+NOP                     空操作，用来占用一个机器周期     NOP
+NOT                     取反                               NOT    AL
+OR                       逻辑加（或）                  OR      AX,0303H
+OUT                     输出                                OUT    DX,AL
+POP                     出栈                                 POP    BX
+PUSH                  入栈                                 PUSH    AX
+RCL                     带位循环左移CF                RCL     AL,1
+RCR                     带位循环右移CF               ROL     AL,1
+REP,REPE,REPZ... 循环赋值（循环一次
+ROL                    不带位循环左移                  ROL    AL,1
+ROR                   不带位循环右移                  ROR    AL,1
+SAL                   算术左移低位补0，高位进CF  SAL    AL,1
+SAR                   算术右移低位进CF高位补0    SAR   AL,1
+SBB                  借位减法                               SBB    DX,AX
+SHL                   同SAL，逻辑左移 无符号数
+SHR                  逻辑右移，低位进CF高位不变
+STC                   进位标志置一                            STC
+STD                   方向标志位置一                        STD
+STI                    中断允许标志置一                      STI
+SUB                  无借位减法                               SUB  DX,AX
+TEST                 逻辑与测试                               TEST   AL,80H
+XCHG               交换字或字节                             XCHG   AX,BX
+XLAT                  制表转换                                   XLAT
+XOR                   异或操作                                  XOR   AX,100000000000B
