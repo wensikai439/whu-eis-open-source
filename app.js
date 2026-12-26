@@ -2772,6 +2772,27 @@ async function loadDocxNative(item, body, altBtn, loadToken) {
       useBase64URL: true,
     });
     if (loadToken !== pdfState.renderToken) return;
+    if (isMobile) {
+      stage.querySelectorAll("section, article").forEach((el) => {
+        el.style.width = "100%";
+        el.style.maxWidth = "100%";
+        el.style.minWidth = "0";
+        el.style.padding = "12px 10px";
+        el.style.margin = "0 0 10px 0";
+        el.style.boxSizing = "border-box";
+      });
+      stage.querySelectorAll("img").forEach((img) => {
+        img.style.maxWidth = "100%";
+        img.style.width = "100%";
+        img.style.height = "auto";
+        let p = img.parentElement;
+        for (let depth = 0; p && depth < 3 && p !== stage; depth++, p = p.parentElement) {
+          if (p.style && p.style.width) p.style.width = "auto";
+          if (p.style && p.style.height) p.style.height = "auto";
+          if (p.style) p.style.maxWidth = "100%";
+        }
+      });
+    }
     body.innerHTML = "";
     body.appendChild(stage);
     body.scrollTop = 0;
@@ -2866,6 +2887,7 @@ async function openViewer(item, imagePeers = null) {
   }
   body.classList.remove("iframe-mode");
   modal.classList.remove("hidden");
+  document.body.classList.add("modal-open");
   document.body.style.overflow = "hidden";
 
   if (isHtml) {
@@ -3438,6 +3460,7 @@ function closeViewer() {
   document.getElementById("pdfThumbStrip").innerHTML = "";
   document.getElementById("viewerBody").classList.remove("iframe-mode");
   document.getElementById("viewerBody").innerHTML = "";
+  document.body.classList.remove("modal-open");
   document.body.style.overflow = "";
 }
 

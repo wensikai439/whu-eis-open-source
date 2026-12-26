@@ -1962,6 +1962,10 @@ button:active:not(:disabled),
   scroll-margin-top: 92px;
 }
 
+body.modal-open .giscus-card iframe {
+  visibility: hidden;
+}
+
 .giscus-tip {
   margin: 0 0 16px;
   padding: 12px 16px;
@@ -2199,9 +2203,10 @@ button:active:not(:disabled),
   padding: 8px;
 }
 
-.docx-stage .docx-wrapper {
+.docx-stage .docx-wrapper,
+.docx-stage .docx-page-wrapper {
   background: transparent !important;
-  padding: 16px 12px !important;
+  padding: 12px 8px !important;
 }
 
 .docx-stage section.docx-page {
@@ -2745,10 +2750,13 @@ button:active:not(:disabled),
     padding: 2px;
     overflow-x: hidden;
   }
-  .docx-stage .docx-wrapper {
-    padding: 8px 4px !important;
+  .docx-stage .docx-wrapper,
+  .docx-stage .docx-page-wrapper {
+    background: transparent !important;
+    padding: 4px 2px !important;
     width: 100% !important;
     min-width: 0 !important;
+    display: block !important;
   }
   .docx-stage .docx-wrapper > section,
   .docx-stage section.docx-page,
