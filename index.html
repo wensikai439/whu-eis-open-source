@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#FFFBF6" />
   <title>WHU · EIS 开源共创 — 武汉大学电子信息学院课程资料站</title>
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg?v=9" />
-  <link rel="stylesheet" href="./styles.css?v=13" />
+  <link rel="stylesheet" href="./styles.css?v=17" />
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true"></div>
@@ -132,7 +132,8 @@
           <button id="pdfZoomOut" type="button" class="ctrl-btn" title="缩小">−</button>
           <span id="pdfZoomLabel" class="zoom-pill">100%</span>
           <button id="pdfZoomIn" type="button" class="ctrl-btn" title="放大">+</button>
-          <button id="pdfModeBtn" type="button" class="ctrl-btn mode-btn" title="切换单页或连续滚动浏览">连续页</button>
+          <button id="pdfThumbBtn" type="button" class="ctrl-btn" title="展开或收起多页缩略图预览">📑 预览</button>
+          <button id="pdfModeBtn" type="button" class="ctrl-btn mode-btn active" title="切换上下滚动或单页模式">滚动</button>
         </div>
 
         <div class="viewer-actions">
@@ -141,6 +142,7 @@
         </div>
       </div>
 
+      <div id="pdfThumbStrip" class="pdf-thumb-strip hidden" aria-label="页面缩略图导航"></div>
       <div id="viewerBody" class="viewer-body"></div>
     </div>
   </div>
@@ -150,6 +152,6 @@
 
   <!-- Local Bundled PDF.js (Zero third-party CDN latency in China) -->
   <script src="./vendor/pdfjs/pdf.min.js?v=9"></script>
-  <script src="./app.js?v=16"></script>
+  <script src="./app.js?v=17"></script>
 </body>
 </html>

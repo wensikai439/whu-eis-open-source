@@ -16,6 +16,7 @@ const GISCUS_CONFIG = {
 };
 
 const QQ_GROUP = "1075072637";
+const QQ_GROUP_2 = "730283593";
 
 const EDGE_PROXY_ORIGIN =
   location.hostname.endsWith(".pages.dev")
@@ -250,10 +251,21 @@ let pdfState = {
   page: 1,
   scale: 1.0,
   autoFitDone: false,
-  continuous: false,
+  continuous: true,
+  thumbsOpen: false,
   currentItem: null,
   rendering: false,
   renderToken: 0,
+  observer: null,
+  thumbObserver: null,
+  scrollBound: false,
+  scrollRaf: 0,
+  slots: new Map(),
+  renderedPages: new Set(),
+  wantedPages: new Set(),
+  pumping: false,
+  baseWidth: 595,
+  baseHeight: 842,
 };
 
 if (window.pdfjsLib) {
@@ -1096,8 +1108,7 @@ function renderContribute() {
   stage.innerHTML = `
     <section class="bento-card course-hero">
       <div class="course-hero-left">
-        <h1>✨ 成为贡献者</h1>
-        <span class="big-tag cat-公选">欢迎共建</span>
+        <h1>✨ 成为贡献者~欢迎共建</h1>
       </div>
     </section>
 
@@ -1122,9 +1133,10 @@ function renderContribute() {
 
       <div class="qq-card">
         <div class="qq-left">
-          <h3>💬 加入 WHU-EIS 开源共创群</h3>
+          <h3>💬 加入交流与资料群</h3>
           <div class="qq-row">
-            <button type="button" id="copyQqBtn" class="qq-num-pill" title="点击复制 QQ 群号">QQ 群：${QQ_GROUP} 📋</button>
+            <button type="button" id="copyQqBtn" class="qq-num-pill" title="点击复制开源共创 QQ 群号">共创群：${QQ_GROUP} 📋</button>
+            <button type="button" id="copyQqBtn2" class="qq-num-pill qq-pill-alt" title="点击复制往年资料 QQ 群号">资料群：${QQ_GROUP_2} 📋</button>
           </div>
           <p class="ai-explain">想一键上传资料？点下方按钮复制指令发给你的 AI，自动帮你上传资料到仓库、署上头像和年级：</p>
           <div class="contrib-actions">
@@ -1132,8 +1144,13 @@ function renderContribute() {
             <a class="secondary-btn" href="https://github.com/${CATALOG.repo}/issues/new" target="_blank" rel="noopener">📝 提交 Issue</a>
           </div>
         </div>
-        <div id="qqQrTrigger" class="qq-qr-wrap" title="点击放大二维码">
-          <img class="qq-qr-img" src="./assets/qq-group-qr.jpg" alt="WHU-EIS 开源共创 QQ 群二维码 1075072637" />
+        <div class="qq-qr-pair">
+          <button type="button" id="qqQrTrigger" class="qq-qr-wrap" title="点击放大开源共创群二维码">
+            <img class="qq-qr-img" src="./assets/qq-group-qr.jpg" alt="WHU-EIS 开源共创 QQ 群二维码 1075072637" />
+          </button>
+          <button type="button" id="qqQrTrigger2" class="qq-qr-wrap" title="点击放大电信地空资料群二维码">
+            <img class="qq-qr-img" src="./assets/qq-group-qr-2.jpg" alt="WHU 电信地空往年资料 QQ 群二维码 730283593" />
+          </button>
         </div>
       </div>
     </section>
@@ -1148,10 +1165,14 @@ function renderContribute() {
 
   const handleAiCopy = () => copyText(buildAiContributePrompt(), "✅ 已复制 AI 贡献指令！直接粘贴发给你的 AI 即可一键提 PR（让你的 AI 一键上传资料到仓库）");
   document.getElementById("mainAiCopyBtn").addEventListener("click", handleAiCopy);
-  document.getElementById("copyQqBtn").addEventListener("click", () => copyText(QQ_GROUP, `✅ 已复制 QQ 群号 ${QQ_GROUP}`));
+  document.getElementById("copyQqBtn").addEventListener("click", () => copyText(QQ_GROUP, `✅ 已复制共创群号 ${QQ_GROUP}`));
+  document.getElementById("copyQqBtn2").addEventListener("click", () => copyText(QQ_GROUP_2, `✅ 已复制资料群号 ${QQ_GROUP_2}`));
 
   document.getElementById("qqQrTrigger").addEventListener("click", () => {
-    openQrLightbox();
+    openQrLightbox("./assets/qq-group-qr.jpg", `WHU-EIS 开源共创 QQ 群（${QQ_GROUP}）`);
+  });
+  document.getElementById("qqQrTrigger2").addEventListener("click", () => {
+    openQrLightbox("./assets/qq-group-qr-2.jpg", `WHU 电信地空往年资料群（${QQ_GROUP_2}）`);
   });
 
   document.querySelectorAll("[data-wall-author]").forEach((btn) => {
@@ -1167,15 +1188,16 @@ function renderContribute() {
   });
 }
 
-function openQrLightbox() {
+function openQrLightbox(src = "./assets/qq-group-qr.jpg", title = `WHU-EIS 开源共创 QQ 群（${QQ_GROUP}）`) {
   const modal = document.getElementById("viewerModal");
-  document.getElementById("viewerTitle").textContent = `WHU-EIS 开源共创 QQ 群（${QQ_GROUP}）`;
+  document.getElementById("viewerTitle").textContent = title;
   const badge = document.getElementById("viewerKindBadge");
   badge.textContent = "QQ群";
   badge.className = "kind-badge k-doc";
   document.getElementById("pdfControls").classList.add("hidden");
-  document.getElementById("viewerDownloadBtn").href = "./assets/qq-group-qr.jpg";
-  document.getElementById("viewerBody").innerHTML = `<img class="viewer-img" src="./assets/qq-group-qr.jpg" alt="QQ 群二维码 1075072637" />`;
+  document.getElementById("pdfThumbStrip").classList.add("hidden");
+  document.getElementById("viewerDownloadBtn").href = src;
+  document.getElementById("viewerBody").innerHTML = `<img class="viewer-img" src="${escapeHtml(src)}" alt="${escapeHtml(title)}" />`;
   modal.classList.remove("hidden");
   document.body.style.overflow = "hidden";
 }
@@ -1339,19 +1361,69 @@ function handleGlobalSearch(q) {
 }
 
 // ================= Inline Document & PDF.js Viewer =================
+function resetPdfObservers() {
+  if (pdfState.observer) {
+    pdfState.observer.disconnect();
+    pdfState.observer = null;
+  }
+  if (pdfState.thumbObserver) {
+    pdfState.thumbObserver.disconnect();
+    pdfState.thumbObserver = null;
+  }
+  pdfState.slots.clear();
+  pdfState.renderedPages.clear();
+  pdfState.wantedPages.clear();
+  pdfState.pumping = false;
+}
+
+function updatePdfModeUI() {
+  const modeBtn = document.getElementById("pdfModeBtn");
+  if (modeBtn) {
+    modeBtn.classList.toggle("active", pdfState.continuous);
+    modeBtn.textContent = pdfState.continuous ? "滚动" : "单页";
+    modeBtn.title = pdfState.continuous ? "当前：上下连续滚动（点击切单页）" : "当前：单页模式（点击切上下滚动）";
+  }
+  const thumbBtn = document.getElementById("pdfThumbBtn");
+  const thumbStrip = document.getElementById("pdfThumbStrip");
+  if (thumbBtn) thumbBtn.classList.toggle("active", pdfState.thumbsOpen);
+  if (thumbStrip) thumbStrip.classList.toggle("hidden", !pdfState.thumbsOpen || !pdfState.doc);
+}
+
+function syncActivePageUI(pageNum) {
+  pdfState.page = pageNum;
+  const input = document.getElementById("pdfPageInput");
+  if (input && document.activeElement !== input) {
+    input.value = String(pageNum);
+  }
+  if (pdfState.thumbsOpen) {
+    const strip = document.getElementById("pdfThumbStrip");
+    if (strip) {
+      strip.querySelectorAll(".pdf-thumb-item").forEach((el) => {
+        const isAct = Number(el.dataset.page) === pageNum;
+        el.classList.toggle("active", isAct);
+        if (isAct) el.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+      });
+    }
+  }
+}
+
 async function openViewer(item) {
+  resetPdfObservers();
+  pdfState.renderToken++;
   pdfState.currentItem = item;
   pdfState.doc = null;
   pdfState.page = 1;
   pdfState.scale = 1.0;
   pdfState.autoFitDone = false;
-  pdfState.continuous = false;
+  pdfState.continuous = true;
+  pdfState.thumbsOpen = false;
 
   const modal = document.getElementById("viewerModal");
   const titleEl = document.getElementById("viewerTitle");
   const badgeEl = document.getElementById("viewerKindBadge");
   const dlBtn = document.getElementById("viewerDownloadBtn");
   const pdfCtrl = document.getElementById("pdfControls");
+  const thumbStrip = document.getElementById("pdfThumbStrip");
   const body = document.getElementById("viewerBody");
 
   const dlUrl = getEdgeUrl(item, true);
@@ -1361,12 +1433,16 @@ async function openViewer(item) {
   badgeEl.textContent = kindLabel(item.k);
   badgeEl.className = `kind-badge k-${item.k}`;
   dlBtn.href = dlUrl;
+  if (thumbStrip) {
+    thumbStrip.innerHTML = "";
+    thumbStrip.classList.add("hidden");
+  }
   modal.classList.remove("hidden");
   document.body.style.overflow = "hidden";
 
   if (item.k === "pdf") {
     pdfCtrl.classList.remove("hidden");
-    document.getElementById("pdfModeBtn").classList.remove("active");
+    updatePdfModeUI();
     await loadPdfDocument(item);
   } else if (item.k === "ppt" || item.k === "doc") {
     pdfCtrl.classList.add("hidden");
@@ -1402,8 +1478,9 @@ async function openViewer(item) {
 }
 
 async function loadPdfDocument(item) {
+  const loadToken = pdfState.renderToken;
   const body = document.getElementById("viewerBody");
-  body.innerHTML = `<div class="viewer-status"><h3>正在加速加载 PDF…</h3><p>支持按页流式加载与自动适配屏宽</p></div>`;
+  body.innerHTML = `<div class="viewer-status"><h3>正在加速加载 PDF…</h3><p>支持上下滚动翻页、多页缩略图与按页流式加载</p></div>`;
 
   if (!window.pdfjsLib) {
     body.innerHTML = `
@@ -1416,35 +1493,43 @@ async function loadPdfDocument(item) {
   }
 
   const candidates = getPreviewCandidates(item);
-  let loaded = false;
+  let loadedDoc = null;
   for (const candUrl of candidates) {
+    if (loadToken !== pdfState.renderToken) return;
     try {
       const loadingTask = window.pdfjsLib.getDocument({
         url: candUrl,
         cMapUrl: "./vendor/pdfjs/cmaps/",
         cMapPacked: true,
-        rangeChunkSize: 262144,
+        rangeChunkSize: 131072,
         disableAutoFetch: true,
         disableStream: false,
       });
-      pdfState.doc = await loadingTask.promise;
-      loaded = true;
+      loadedDoc = await loadingTask.promise;
       break;
     } catch {}
   }
 
-  if (loaded && pdfState.doc) {
-    const firstPage = await pdfState.doc.getPage(1);
+  if (loadToken !== pdfState.renderToken) return;
+
+  if (loadedDoc) {
+    pdfState.doc = loadedDoc;
+    const firstPage = await loadedDoc.getPage(1);
+    if (loadToken !== pdfState.renderToken) return;
     const baseVp = firstPage.getViewport({ scale: 1.0 });
-    const availW = Math.max(280, (body.clientWidth || window.innerWidth) - 24);
-    const fitScale = Math.min(1.45, Math.max(0.45, availW / baseVp.width));
+    pdfState.baseWidth = baseVp.width;
+    pdfState.baseHeight = baseVp.height;
+    const availW = Math.max(280, (body.clientWidth || window.innerWidth) - (window.innerWidth <= 960 ? 16 : 48));
+    const maxDefault = window.innerWidth <= 960 ? 1.4 : 1.35;
+    const fitScale = Math.min(maxDefault, Math.max(0.45, availW / baseVp.width));
     pdfState.scale = +fitScale.toFixed(2);
     pdfState.autoFitDone = true;
 
-    document.getElementById("pdfTotalPages").textContent = String(pdfState.doc.numPages);
-    document.getElementById("pdfPageInput").max = String(pdfState.doc.numPages);
+    document.getElementById("pdfTotalPages").textContent = String(loadedDoc.numPages);
+    document.getElementById("pdfPageInput").max = String(loadedDoc.numPages);
     document.getElementById("pdfPageInput").value = "1";
-    await renderPdfView();
+    updatePdfModeUI();
+    await renderPdfView(1);
   } else {
     body.innerHTML = `
       <div class="viewer-status">
@@ -1455,62 +1540,281 @@ async function loadPdfDocument(item) {
   }
 }
 
-async function renderPdfView() {
+async function renderPdfView(targetPage = pdfState.page) {
   if (!pdfState.doc) return;
+  resetPdfObservers();
   const token = ++pdfState.renderToken;
   const doc = pdfState.doc;
-  pdfState.rendering = true;
   const body = document.getElementById("viewerBody");
   body.innerHTML = "";
   document.getElementById("pdfZoomLabel").textContent = `${Math.round(pdfState.scale * 100)}%`;
 
-  try {
-    if (pdfState.continuous) {
-      const maxPages = Math.min(doc.numPages, 30);
-      for (let p = 1; p <= maxPages; p++) {
-        if (token !== pdfState.renderToken || pdfState.doc !== doc) return;
-        await appendPdfCanvas(doc, p, body, token);
-      }
-      if (token === pdfState.renderToken && doc.numPages > maxPages) {
-        const note = document.createElement("div");
-        note.className = "viewer-status";
-        note.innerHTML = `<p>连续模式默认展示前 ${maxPages} 页，切回单页模式可跳至任意页（共 ${doc.numPages} 页）。</p>`;
-        body.appendChild(note);
-      }
+  const clampedPage = Math.max(1, Math.min(doc.numPages, targetPage || 1));
+  pdfState.page = clampedPage;
+  document.getElementById("pdfPageInput").value = String(clampedPage);
+
+  if (pdfState.continuous) {
+    const estW = Math.floor(pdfState.baseWidth * pdfState.scale);
+    const estH = Math.floor(pdfState.baseHeight * pdfState.scale);
+    const frag = document.createDocumentFragment();
+
+    for (let p = 1; p <= doc.numPages; p++) {
+      const slot = document.createElement("div");
+      slot.className = "pdf-page-slot";
+      slot.dataset.page = String(p);
+      slot.style.width = `${estW}px`;
+      slot.style.height = `${estH}px`;
+      slot.innerHTML = `
+        <div class="pdf-page-placeholder">正在加载第 ${p} 页…</div>
+        <span class="pdf-page-badge">${p} / ${doc.numPages}</span>`;
+      pdfState.slots.set(p, slot);
+      frag.appendChild(slot);
+    }
+    body.appendChild(frag);
+
+    // Jump directly to targetPage before observing
+    if (clampedPage > 1) {
+      const targetSlot = pdfState.slots.get(clampedPage);
+      if (targetSlot) targetSlot.scrollIntoView({ behavior: "instant", block: "start" });
     } else {
-      document.getElementById("pdfPageInput").value = String(pdfState.page);
-      await appendPdfCanvas(doc, pdfState.page, body, token);
       body.scrollTop = 0;
     }
-  } finally {
-    if (token === pdfState.renderToken) pdfState.rendering = false;
+
+    // Lazy-render pages near the viewport (preloads 1-2 pages ahead/behind smoothly!)
+    pdfState.observer = new IntersectionObserver(
+      (entries) => {
+        if (token !== pdfState.renderToken || pdfState.doc !== doc) return;
+        let added = false;
+        entries.forEach((entry) => {
+          const p = Number(entry.target.dataset.page);
+          if (entry.isIntersecting && !pdfState.renderedPages.has(p)) {
+            pdfState.wantedPages.add(p);
+            added = true;
+          }
+        });
+        if (added) pumpPdfRenderQueue(doc, token);
+      },
+      { root: body, rootMargin: "900px 0px", threshold: 0.01 }
+    );
+    pdfState.slots.forEach((slot) => pdfState.observer.observe(slot));
+
+    // Immediately prioritize target page + next page for zero-wait first paint
+    pdfState.wantedPages.add(clampedPage);
+    if (clampedPage + 1 <= doc.numPages) pdfState.wantedPages.add(clampedPage + 1);
+    if (clampedPage > 1) pdfState.wantedPages.add(clampedPage - 1);
+    pumpPdfRenderQueue(doc, token);
+  } else {
+    const slot = document.createElement("div");
+    slot.className = "pdf-page-slot";
+    slot.dataset.page = String(clampedPage);
+    slot.style.width = `${Math.floor(pdfState.baseWidth * pdfState.scale)}px`;
+    slot.style.height = `${Math.floor(pdfState.baseHeight * pdfState.scale)}px`;
+    slot.innerHTML = `<div class="pdf-page-placeholder">正在加载第 ${clampedPage} 页…</div>`;
+    body.appendChild(slot);
+    body.scrollTop = 0;
+    await renderPageIntoSlot(doc, clampedPage, slot, token, false);
+  }
+
+  if (pdfState.thumbsOpen) {
+    renderPdfThumbnails(doc, token);
   }
 }
 
-async function appendPdfCanvas(doc, pageNum, container, token) {
+async function pumpPdfRenderQueue(doc, token) {
+  if (pdfState.pumping) return;
+  pdfState.pumping = true;
+  try {
+    while (pdfState.wantedPages.size > 0) {
+      if (token !== pdfState.renderToken || pdfState.doc !== doc) return;
+      // Pick the wanted page closest to the user's current page FIRST!
+      let bestPage = null;
+      let bestDist = Infinity;
+      for (const p of pdfState.wantedPages) {
+        const d = Math.abs(p - pdfState.page);
+        if (d < bestDist) {
+          bestDist = d;
+          bestPage = p;
+        }
+      }
+      pdfState.wantedPages.delete(bestPage);
+      if (pdfState.renderedPages.has(bestPage)) continue;
+      const slot = pdfState.slots.get(bestPage);
+      if (!slot) continue;
+      await renderPageIntoSlot(doc, bestPage, slot, token, true);
+      if (token !== pdfState.renderToken || pdfState.doc !== doc) return;
+
+      // On huge PDFs (> 36 pages), evict far-away canvases to keep mobile RAM low & buttery smooth
+      if (doc.numPages > 36 && pdfState.renderedPages.size > 24) {
+        for (const rp of [...pdfState.renderedPages]) {
+          if (Math.abs(rp - pdfState.page) > 14) {
+            const farSlot = pdfState.slots.get(rp);
+            if (farSlot) {
+              farSlot.innerHTML = `
+                <div class="pdf-page-placeholder">第 ${rp} 页</div>
+                <span class="pdf-page-badge">${rp} / ${doc.numPages}</span>`;
+            }
+            pdfState.renderedPages.delete(rp);
+          }
+        }
+      }
+    }
+  } finally {
+    if (token === pdfState.renderToken) pdfState.pumping = false;
+  }
+}
+
+async function renderPageIntoSlot(doc, pageNum, slot, token, showBadge) {
   if (!doc || token !== pdfState.renderToken || pdfState.doc !== doc) return;
   const page = await doc.getPage(pageNum);
   if (token !== pdfState.renderToken || pdfState.doc !== doc) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const maxDpr = window.innerWidth <= 960 ? 1.75 : 2;
+  const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
   const viewport = page.getViewport({ scale: pdfState.scale });
+  const cssW = Math.floor(viewport.width);
+  const cssH = Math.floor(viewport.height);
+
   const canvas = document.createElement("canvas");
   canvas.className = "pdf-page-canvas";
   canvas.width = Math.floor(viewport.width * dpr);
   canvas.height = Math.floor(viewport.height * dpr);
-  canvas.style.width = `${Math.floor(viewport.width)}px`;
-  canvas.style.height = `${Math.floor(viewport.height)}px`;
-  container.appendChild(canvas);
+  canvas.style.width = `${cssW}px`;
+  canvas.style.height = `${cssH}px`;
 
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.scale(dpr, dpr);
   await page.render({ canvasContext: ctx, viewport }).promise;
+  if (token !== pdfState.renderToken || pdfState.doc !== doc) return;
+
+  slot.style.width = `${cssW}px`;
+  slot.style.height = `${cssH}px`;
+  slot.innerHTML = "";
+  slot.appendChild(canvas);
+  if (showBadge) {
+    const badge = document.createElement("span");
+    badge.className = "pdf-page-badge";
+    badge.textContent = `${pageNum} / ${doc.numPages}`;
+    slot.appendChild(badge);
+  }
+  pdfState.renderedPages.add(pageNum);
+}
+
+function goToPdfPage(pageNum) {
+  if (!pdfState.doc) return;
+  const p = Math.max(1, Math.min(pdfState.doc.numPages, pageNum));
+  syncActivePageUI(p);
+  if (pdfState.continuous) {
+    const slot = pdfState.slots.get(p);
+    if (slot) {
+      slot.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (!pdfState.renderedPages.has(p)) {
+        pdfState.wantedPages.add(p);
+        if (p + 1 <= pdfState.doc.numPages) pdfState.wantedPages.add(p + 1);
+        pumpPdfRenderQueue(pdfState.doc, pdfState.renderToken);
+      }
+    }
+  } else {
+    renderPdfView(p);
+  }
+}
+
+function renderPdfThumbnails(doc, token) {
+  const strip = document.getElementById("pdfThumbStrip");
+  if (!strip || !doc) return;
+  if (pdfState.thumbObserver) {
+    pdfState.thumbObserver.disconnect();
+    pdfState.thumbObserver = null;
+  }
+  strip.innerHTML = "";
+  strip.classList.remove("hidden");
+
+  const frag = document.createDocumentFragment();
+  for (let p = 1; p <= doc.numPages; p++) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `pdf-thumb-item ${p === pdfState.page ? "active" : ""}`;
+    btn.dataset.page = String(p);
+    btn.innerHTML = `
+      <div class="pdf-thumb-box" data-thumb-box="${p}">P${p}</div>
+      <span class="pdf-thumb-num">第 ${p} 页</span>`;
+    btn.addEventListener("click", () => goToPdfPage(p));
+    frag.appendChild(btn);
+  }
+  strip.appendChild(frag);
+
+  const renderedThumbs = new Set();
+  pdfState.thumbObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach(async (entry) => {
+        if (!entry.isIntersecting) return;
+        const p = Number(entry.target.dataset.page);
+        if (renderedThumbs.has(p)) return;
+        renderedThumbs.add(p);
+        if (token !== pdfState.renderToken || pdfState.doc !== doc) return;
+        try {
+          const page = await doc.getPage(p);
+          if (token !== pdfState.renderToken || pdfState.doc !== doc) return;
+          const baseVp = page.getViewport({ scale: 1.0 });
+          const tScale = Math.min(0.32, 130 / Math.max(baseVp.width, baseVp.height));
+          const vp = page.getViewport({ scale: tScale });
+          const c = document.createElement("canvas");
+          c.width = Math.max(1, Math.floor(vp.width));
+          c.height = Math.max(1, Math.floor(vp.height));
+          const ctx = c.getContext("2d", { alpha: false });
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, c.width, c.height);
+          await page.render({ canvasContext: ctx, viewport: vp }).promise;
+          if (token !== pdfState.renderToken || pdfState.doc !== doc) return;
+          const box = entry.target.querySelector(".pdf-thumb-box");
+          if (box) {
+            box.innerHTML = "";
+            box.appendChild(c);
+          }
+        } catch {}
+      });
+    },
+    { root: strip, rootMargin: "220px", threshold: 0.01 }
+  );
+
+  strip.querySelectorAll(".pdf-thumb-item").forEach((el) => pdfState.thumbObserver.observe(el));
+}
+
+function handleViewerScroll() {
+  if (!pdfState.doc || !pdfState.continuous || !pdfState.slots.size) return;
+  if (pdfState.scrollRaf) return;
+  pdfState.scrollRaf = requestAnimationFrame(() => {
+    pdfState.scrollRaf = 0;
+    const body = document.getElementById("viewerBody");
+    if (!body || !pdfState.doc || !pdfState.continuous) return;
+    const bodyRect = body.getBoundingClientRect();
+    const targetY = bodyRect.top + Math.min(bodyRect.height * 0.35, 220);
+    let bestPage = pdfState.page;
+    let bestDist = Infinity;
+    pdfState.slots.forEach((slot, p) => {
+      const r = slot.getBoundingClientRect();
+      if (r.bottom < bodyRect.top - 400 || r.top > bodyRect.bottom + 400) return;
+      const d = Math.abs(r.top - targetY);
+      if (d < bestDist) {
+        bestDist = d;
+        bestPage = p;
+      }
+    });
+    if (bestPage !== pdfState.page) {
+      syncActivePageUI(bestPage);
+    }
+  });
 }
 
 function closeViewer() {
+  resetPdfObservers();
   pdfState.renderToken++;
   pdfState.doc = null;
   pdfState.rendering = false;
+  pdfState.thumbsOpen = false;
   document.getElementById("viewerModal").classList.add("hidden");
+  document.getElementById("pdfThumbStrip").classList.add("hidden");
+  document.getElementById("pdfThumbStrip").innerHTML = "";
   document.getElementById("viewerBody").innerHTML = "";
   document.body.style.overflow = "";
 }
@@ -1599,35 +1903,41 @@ function bindGlobalEvents() {
   document.getElementById("viewerDownloadBtn").addEventListener("click", () => {
     showToast("正在通过加速通道开始下载…");
   });
+  document.getElementById("viewerBody").addEventListener("scroll", handleViewerScroll, { passive: true });
   document.getElementById("pdfPrev").addEventListener("click", () => {
     if (!pdfState.doc || pdfState.page <= 1) return;
-    pdfState.page--;
-    renderPdfView();
+    goToPdfPage(pdfState.page - 1);
   });
   document.getElementById("pdfNext").addEventListener("click", () => {
     if (!pdfState.doc || pdfState.page >= pdfState.doc.numPages) return;
-    pdfState.page++;
-    renderPdfView();
+    goToPdfPage(pdfState.page + 1);
   });
   document.getElementById("pdfPageInput").addEventListener("change", (e) => {
     if (!pdfState.doc) return;
     let p = parseInt(e.target.value, 10);
     if (isNaN(p)) p = 1;
-    pdfState.page = Math.max(1, Math.min(pdfState.doc.numPages, p));
-    renderPdfView();
+    goToPdfPage(p);
   });
   document.getElementById("pdfZoomIn").addEventListener("click", () => {
     pdfState.scale = Math.min(2.5, +(pdfState.scale + 0.2).toFixed(2));
-    renderPdfView();
+    renderPdfView(pdfState.page);
   });
   document.getElementById("pdfZoomOut").addEventListener("click", () => {
     pdfState.scale = Math.max(0.4, +(pdfState.scale - 0.2).toFixed(2));
-    renderPdfView();
+    renderPdfView(pdfState.page);
   });
-  document.getElementById("pdfModeBtn").addEventListener("click", (e) => {
+  document.getElementById("pdfThumbBtn").addEventListener("click", () => {
+    if (!pdfState.doc) return;
+    pdfState.thumbsOpen = !pdfState.thumbsOpen;
+    updatePdfModeUI();
+    if (pdfState.thumbsOpen) {
+      renderPdfThumbnails(pdfState.doc, pdfState.renderToken);
+    }
+  });
+  document.getElementById("pdfModeBtn").addEventListener("click", () => {
     pdfState.continuous = !pdfState.continuous;
-    e.target.classList.toggle("active", pdfState.continuous);
-    renderPdfView();
+    updatePdfModeUI();
+    renderPdfView(pdfState.page);
   });
 }
 
