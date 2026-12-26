@@ -112,7 +112,8 @@ export async function onRequest(context) {
   }
 
   const isLiveMeta = relPath === "contributors.json";
-  const okTtl = isLiveMeta ? 60 : 86400;
+  const isPinnedSha = /^[0-9a-f]{7,40}$/i.test(rawRef);
+  const okTtl = isLiveMeta ? 60 : (isPinnedSha ? 31536000 : 86400);
   const fetchOpts = {
     method: request.method,
     headers: upstreamHeaders,
@@ -159,7 +160,12 @@ export async function onRequest(context) {
 
   outHeaders.set("Content-Type", isDownload ? "application/octet-stream" : detectedMime);
   outHeaders.set("Accept-Ranges", upstreamRes.headers.get("Accept-Ranges") || "bytes");
-  outHeaders.set("Cache-Control", `public, max-age=${okTtl}, s-maxage=${okTtl}`);
+  outHeaders.set(
+    "Cache-Control",
+    isPinnedSha && !isLiveMeta
+      ? `public, max-age=${okTtl}, s-maxage=${okTtl}, immutable`
+      : `public, max-age=${okTtl}, s-maxage=${okTtl}`
+  );
 
   for (const h of ["Content-Length", "Content-Range", "ETag", "Last-Modified"]) {
     const val = upstreamRes.headers.get(h);

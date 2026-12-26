@@ -6,7 +6,11 @@
   <meta name="theme-color" content="#FFFBF6" />
   <title>WHU · EIS 开源共创 — 武汉大学电子信息学院课程资料站</title>
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg?v=9" />
-  <link rel="stylesheet" href="./styles.css?v=25" />
+  <link rel="preconnect" href="https://whu-eis-courseware.pages.dev" crossorigin />
+  <link rel="dns-prefetch" href="https://view.officeapps.live.com" />
+  <link rel="preload" as="fetch" crossorigin href="./data/catalog.json?v=26" />
+  <link rel="preload" as="image" href="./assets/hero-banner.webp" type="image/webp" fetchpriority="high" />
+  <link rel="stylesheet" href="./styles.css?v=26" />
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true"></div>
@@ -136,7 +140,14 @@
           <button id="pdfModeBtn" type="button" class="ctrl-btn mode-btn active" title="切换上下滚动或单页模式">滚动</button>
         </div>
 
+        <div id="imgGalleryControls" class="pdf-controls hidden">
+          <button id="imgPrevBtn" type="button" class="ctrl-btn" title="上一张">◀</button>
+          <span id="imgCounterLabel" class="zoom-pill">1 / 1</span>
+          <button id="imgNextBtn" type="button" class="ctrl-btn" title="下一张">▶</button>
+        </div>
+
         <div class="viewer-actions">
+          <button id="viewerAltBtn" type="button" class="ctrl-btn hidden">Office 预览</button>
           <a id="viewerDownloadBtn" class="primary-btn small-btn" href="#">下载原件</a>
           <button id="viewerCloseBtn" type="button" class="close-btn" aria-label="关闭预览">✕</button>
         </div>
@@ -150,8 +161,7 @@
   <!-- Toast feedback for mobile/desktop actions -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <!-- Local Bundled PDF.js (Zero third-party CDN latency in China) -->
-  <script src="./vendor/pdfjs/pdf.min.js?v=9"></script>
-  <script src="./app.js?v=25"></script>
+  <!-- Deferred main bundle; PDF.js & docx-preview lazy-loaded on idle/demand -->
+  <script src="./app.js?v=26" defer></script>
 </body>
 </html>
