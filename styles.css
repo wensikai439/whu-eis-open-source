@@ -1596,6 +1596,8 @@ button:active:not(:disabled),
 .k-other { background: #FCE7F3; color: #831843; }
 
 .file-title {
+  flex: 1;
+  min-width: 0;
   font-size: 15px;
   font-weight: 700;
   color: var(--ink-strong);
@@ -1605,6 +1607,10 @@ button:active:not(:disabled),
 
 .bucket-mini {
   flex-shrink: 0;
+  max-width: 112px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   padding: 3px 10px;
   border-radius: var(--radius-pill);
   border: 1.5px solid var(--border);
@@ -1826,6 +1832,10 @@ button:active:not(:disabled),
   flex-direction: column;
   align-items: safe center;
   gap: 16px;
+}
+
+.viewer-body:focus {
+  outline: none;
 }
 
 .pdf-page-slot {

@@ -289,7 +289,7 @@ async function loadContributors() {
     return;
   }
   try {
-    const r = await fetch("./data/contributors.json?v=20");
+    const r = await fetch("./data/contributors.json?v=21");
     if (r.ok) {
       const data = await r.json();
       if (Array.isArray(data.contributors)) {
@@ -304,7 +304,7 @@ async function loadContributors() {
 async function init() {
   try {
     const [catRes] = await Promise.all([
-      fetch("./data/catalog.json?v=20"),
+      fetch("./data/catalog.json?v=21"),
       loadContributors(),
     ]);
     CATALOG = await catRes.json();
@@ -979,7 +979,7 @@ function buildPersonalNotesHtml(course, contribs) {
         const rows = [];
         a.notes.forEach((nb) => {
           (nb.files || []).forEach((f) => {
-            rows.push(buildFileRowHtml({ ...f, b: nb.title || "个人笔记" }, fileCounter++));
+            rows.push(buildFileRowHtml({ ...f, b: "个人笔记" }, fileCounter++));
           });
         });
         return `
@@ -2088,19 +2088,21 @@ function bindGlobalEvents() {
     goToPdfPage(pdfState.page + 1);
   });
   const pageInput = document.getElementById("pdfPageInput");
-  pageInput.addEventListener("change", (e) => {
+  const commitPageInput = () => {
     if (!pdfState.doc) return;
-    e.target.blur();
-    let p = parseInt(e.target.value, 10);
+    let p = parseInt(pageInput.value, 10);
     if (isNaN(p)) p = 1;
+    pageInput.blur();
+    const vb = document.getElementById("viewerBody");
+    if (vb) vb.focus({ preventScroll: true });
     goToPdfPage(p);
-  });
+  };
+  pageInput.addEventListener("change", () => commitPageInput());
   pageInput.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
-      pageInput.blur();
-      let p = parseInt(pageInput.value, 10);
-      if (!isNaN(p)) goToPdfPage(p);
+      e.stopPropagation();
+      commitPageInput();
     }
   });
   document.getElementById("pdfZoomIn").addEventListener("click", () => {
