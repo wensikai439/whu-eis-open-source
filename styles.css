@@ -1962,8 +1962,10 @@ button:active:not(:disabled),
   scroll-margin-top: 92px;
 }
 
+body.modal-open .giscus-card,
 body.modal-open .giscus-card iframe {
-  visibility: hidden;
+  display: none !important;
+  visibility: hidden !important;
 }
 
 .giscus-tip {
@@ -2195,11 +2197,12 @@ body.modal-open .giscus-card iframe {
 .docx-stage {
   width: 100%;
   max-width: 980px;
+  flex-shrink: 0;
   background: #FFFFFF;
   border: 2px solid var(--border);
   border-radius: 16px;
   box-shadow: 0 4px 16px rgba(24, 18, 42, 0.08);
-  overflow-x: auto;
+  overflow-x: clip;
   padding: 8px;
 }
 
@@ -2748,7 +2751,8 @@ body.modal-open .giscus-card iframe {
   .docx-stage {
     border-radius: 12px;
     padding: 2px;
-    overflow-x: hidden;
+    flex-shrink: 0;
+    overflow-x: clip;
   }
   .docx-stage .docx-wrapper,
   .docx-stage .docx-page-wrapper {
