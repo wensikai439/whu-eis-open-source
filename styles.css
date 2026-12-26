@@ -717,42 +717,61 @@ button:active:not(:disabled),
 
 .subfolder-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 10px;
-  margin-bottom: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
 .subfolder-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 11px 14px;
-  background: #FFFBF6;
+  gap: 12px;
+  padding: 13px 16px;
+  background: #FFFDFB;
   border: 2px solid var(--border);
-  border-radius: 15px;
-  font-size: 14px;
-  font-weight: 800;
+  border-radius: 18px;
+  font-size: 15px;
+  font-weight: 900;
   color: var(--ink-strong);
   cursor: pointer;
   text-align: left;
-  box-shadow: 0 3px 0 var(--shadow-soft);
-  transition: transform 0.16s var(--spring), background 0.14s;
+  box-shadow: 0 4px 0 var(--shadow-soft);
+  transition: transform 0.16s var(--spring), box-shadow 0.16s, background 0.14s;
 }
 
 .subfolder-card:hover {
-  background: #FFF0F6;
+  background: #FFF4F8;
   transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--shadow-hover);
+}
+
+.subfolder-card:active {
+  transform: scale(0.97) translateY(1px) !important;
 }
 
 .subfolder-left {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 11px;
   min-width: 0;
 }
 
-.subfolder-left span:last-child {
+.subfolder-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: #FEF1C4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 19px;
+  box-shadow: 0 2px 0 var(--border);
+}
+
+.subfolder-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1985,6 +2004,10 @@ button:active:not(:disabled),
     gap: 14px;
   }
   .folder-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .subfolder-grid {
     grid-template-columns: 1fr;
     gap: 10px;
   }

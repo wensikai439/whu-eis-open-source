@@ -270,7 +270,7 @@ async function loadContributors() {
 async function init() {
   try {
     const [catRes] = await Promise.all([
-      fetch("./data/catalog.json?v=9"),
+      fetch("./data/catalog.json?v=13"),
       loadContributors(),
     ]);
     CATALOG = await catRes.json();
@@ -442,7 +442,7 @@ function handleHashRoute() {
       state.activeSemId = course.semId;
       state.activeCourseId = course.id;
       state.activeFolder = qs.get("folder") || null;
-      state.activeSubdir = "";
+      state.activeSubdir = qs.get("sub") || "";
       state.activeNoteGrade = "全部年级";
       state.focusAuthorId = qs.get("author") || null;
       state.localQuery = "";
@@ -739,11 +739,14 @@ function renderCourseContent(course) {
 
   if (subDirCounts.size > 0) {
     const subCards = [...subDirCounts.entries()]
-      .sort((a, b) => a[0].localeCompare(b[0], "zh-CN"))
+      .sort((a, b) => a[0].localeCompare(b[0], "zh-CN", { numeric: true }))
       .map(
         ([sname]) => `
         <button type="button" class="subfolder-card" data-sub="${escapeHtml(prefix + sname)}">
-          <span class="subfolder-left"><span>📁</span><span>${escapeHtml(sname)}</span></span>
+          <span class="subfolder-left">
+            <span class="subfolder-ico" aria-hidden="true">📁</span>
+            <span class="subfolder-name">${escapeHtml(sname)}</span>
+          </span>
           <span class="folder-arrow">›</span>
         </button>`
       )
@@ -751,6 +754,7 @@ function renderCourseContent(course) {
     html += `<div class="subfolder-grid">${subCards}</div>`;
   }
 
+  directFiles.sort((a, b) => a.displayName.localeCompare(b.displayName, "zh-CN", { numeric: true }));
   const slice = directFiles.slice(0, state.visibleLimit);
   if (slice.length > 0) {
     html += `<div id="folderFileList" class="file-list">${slice.map((it, i) => buildFileRowHtml(it, i, it.displayName)).join("")}</div>`;
@@ -1267,7 +1271,9 @@ function handleGlobalSearch(q) {
         navigateHash(`#/course/${encodeURIComponent(btn.dataset.cid)}`);
       } else {
         const fileItem = matchedFiles[Number(btn.dataset.fidx)];
-        navigateHash(`#/course/${encodeURIComponent(fileItem.courseId)}?folder=${encodeURIComponent(fileItem.b || "课件")}`);
+        const lastSlash = (fileItem.n || "").lastIndexOf("/");
+        const subParam = lastSlash > 0 ? `&sub=${encodeURIComponent(fileItem.n.slice(0, lastSlash))}` : "";
+        navigateHash(`#/course/${encodeURIComponent(fileItem.courseId)}?folder=${encodeURIComponent(fileItem.b || "课件")}${subParam}`);
         if (canPreview(fileItem)) {
           openViewer(fileItem);
         } else {
@@ -1298,7 +1304,7 @@ async function openViewer(item) {
   const dlUrl = getEdgeUrl(item, true);
   const inlineUrl = getEdgeUrl(item, false);
 
-  titleEl.textContent = item.n;
+  titleEl.textContent = (item.n || "").split("/").pop();
   badgeEl.textContent = kindLabel(item.k);
   badgeEl.className = `kind-badge k-${item.k}`;
   dlBtn.href = dlUrl;
