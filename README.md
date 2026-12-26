@@ -59,6 +59,12 @@
       </a><br />
       <sub><a href="https://github.com/wweiyi2004/whu-eis-ai-materials">AI 试点班资料</a></sub>
     </td>
+    <td align="center" width="120">
+      <a href="https://github.com/khg6djmzk6-png">
+        <img src="./assets/avatars/khg6djmzk6-png.jpg" width="60" height="60" alt="khg6djmzk6-png" /><br />
+        <sub><b>relie-</b></sub>
+      </a>
+    </td>
   </tr>
 </table>
 

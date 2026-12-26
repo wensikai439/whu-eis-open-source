@@ -408,6 +408,27 @@
           ]
         }
       ]
+    },
+    {
+      "id": "khg6djmzk6-png",
+      "name": "relie-",
+      "grade": "2026级",
+      "avatar": "./assets/avatars/khg6djmzk6-png.jpg",
+      "github": "https://github.com/khg6djmzk6-png",
+      "notes": [
+        {
+          "course": "00-培养方案与指南",
+          "title": "2026版电子信息类培养方案",
+          "files": [
+            {
+              "n": "2026版电子信息类培养方案.pdf",
+              "p": "00-培养方案与指南/2026版电子信息类培养方案.pdf",
+              "k": "pdf",
+              "s": 2.49
+            }
+          ]
+        }
+      ]
     }
   ]
 }
