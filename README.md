@@ -41,24 +41,28 @@
 
 ## 致谢
 
-感谢为本仓库提供课件、真题、笔记、实验资料及勘误的每一位同学与学长学姐（虚位以待，持续更新）：
+感谢为本仓库提供课件、真题、笔记、实验资料及勘误的每一位同学与学长学姐（持续更新，欢迎共建）：
 
-<!-- 后续新增贡献者时，按以下格式在下方 <table> 中补充头像与主页链接即可：
 <table>
   <tr>
-    <td align="center" width="108">
-      <a href="https://github.com/USERNAME">
-        <img src="https://github.com/USERNAME.png?size=100" width="56" height="56" alt="USERNAME" /><br />
-        <sub><b>昵称 / 姓名</b></sub>
-      </a>
+    <td align="center" width="120">
+      <a href="https://github.com/afterRain-2005">
+        <img src="https://github.com/afterRain-2005.png?size=120" width="60" height="60" alt="afterRain-2005" /><br />
+        <sub><b>afterRain</b></sub>
+      </a><br />
+      <sub><a href="https://diveintoeis.github.io">DiveIntoEIS</a></sub>
     </td>
   </tr>
 </table>
--->
 
-<p align="center">
-  <sub><i>暂无已署名贡献者头像，欢迎通过 PR 或 Issue 补充资料与认领署名。</i></sub>
-</p>
+<!-- 后续新增贡献者时，按以下格式在上方 <table> 的 <tr> 中补充头像与主页链接即可：
+    <td align="center" width="120">
+      <a href="https://github.com/USERNAME">
+        <img src="https://github.com/USERNAME.png?size=120" width="60" height="60" alt="USERNAME" /><br />
+        <sub><b>昵称 / 姓名</b></sub>
+      </a>
+    </td>
+-->
 
 ---
 

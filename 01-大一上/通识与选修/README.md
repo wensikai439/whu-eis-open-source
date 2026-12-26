@@ -5,7 +5,7 @@
 自然科学/人文/AI 导引、地科、职业规划等
 
 ![Term](https://img.shields.io/badge/Term-Year1--Term1-0F172A?style=flat-square&labelColor=0284C7)
-![Type](https://img.shields.io/badge/Credits-6.0%2B-0F172A?style=flat-square&labelColor=0369A1)
+![Type](https://img.shields.io/badge/Credits-6.0-0F172A?style=flat-square&labelColor=0369A1)
 ![Files](https://img.shields.io/badge/Files-15-0F172A?style=flat-square&labelColor=1D4ED8)
 
 [返回 01-大一上](../README.md) · [返回仓库首页](../../README.md)
