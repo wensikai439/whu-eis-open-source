@@ -6,7 +6,7 @@
 
 ![Term](https://img.shields.io/badge/Term-Year3--Term1-0F172A?style=flat-square&labelColor=0284C7)
 ![Type](https://img.shields.io/badge/Credits-3.0-0F172A?style=flat-square&labelColor=0369A1)
-![Files](https://img.shields.io/badge/Files-50-0F172A?style=flat-square&labelColor=1D4ED8)
+![Files](https://img.shields.io/badge/Files-66-0F172A?style=flat-square&labelColor=1D4ED8)
 
 [返回 05-大三上](../README.md) · [返回仓库首页](../../README.md)
 
@@ -14,7 +14,7 @@
 
 ---
 
-**快速跳转**：[`01-课件讲义`](./01-%E8%AF%BE%E4%BB%B6%E8%AE%B2%E4%B9%89/)（13） · [`02-历年真题`](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/)（27） · [`03-笔记与习题`](./03-%E7%AC%94%E8%AE%B0%E4%B8%8E%E4%B9%A0%E9%A2%98/)（9） · [`04-实验与代码`](./04-%E5%AE%9E%E9%AA%8C%E4%B8%8E%E4%BB%A3%E7%A0%81/)（1）
+**快速跳转**：[`01-课件讲义`](./01-%E8%AF%BE%E4%BB%B6%E8%AE%B2%E4%B9%89/)（13） · [`02-历年真题`](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/)（30） · [`03-笔记与习题`](./03-%E7%AC%94%E8%AE%B0%E4%B8%8E%E4%B9%A0%E9%A2%98/)（22） · [`04-实验与代码`](./04-%E5%AE%9E%E9%AA%8C%E4%B8%8E%E4%BB%A3%E7%A0%81/)（1）
 
 ## 超大文件直链（> 45 MB · GitHub Releases）
 
@@ -50,13 +50,14 @@
 
 ### 02-历年真题（期中/期末真题）
 
-- 📁 **[期末试卷/](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/%E6%9C%9F%E6%9C%AB%E8%AF%95%E5%8D%B7/)**（18 项）
-- 📁 **[期中试卷/](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/%E6%9C%9F%E4%B8%AD%E8%AF%95%E5%8D%B7/)**（9 项）
+- 📁 **[期末试卷/](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/%E6%9C%9F%E6%9C%AB%E8%AF%95%E5%8D%B7/)**（20 项）
+- 📁 **[期中试卷/](./02-%E5%8E%86%E5%B9%B4%E7%9C%9F%E9%A2%98/%E6%9C%9F%E4%B8%AD%E8%AF%95%E5%8D%B7/)**（10 项）
 
 ### 03-笔记与习题（复习笔记与题解）
 
-- 📁 **[01_总复习与习题课/](./03-%E7%AC%94%E8%AE%B0%E4%B8%8E%E4%B9%A0%E9%A2%98/01_%E6%80%BB%E5%A4%8D%E4%B9%A0%E4%B8%8E%E4%B9%A0%E9%A2%98%E8%AF%BE/)**（5 项）
+- 📁 **[01_总复习与习题课/](./03-%E7%AC%94%E8%AE%B0%E4%B8%8E%E4%B9%A0%E9%A2%98/01_%E6%80%BB%E5%A4%8D%E4%B9%A0%E4%B8%8E%E4%B9%A0%E9%A2%98%E8%AF%BE/)**（6 项）
 - 📁 **[02_课后习题答案/](./03-%E7%AC%94%E8%AE%B0%E4%B8%8E%E4%B9%A0%E9%A2%98/02_%E8%AF%BE%E5%90%8E%E4%B9%A0%E9%A2%98%E7%AD%94%E6%A1%88/)**（4 项）
+- 📁 **[个人贡献/](./03-%E7%AC%94%E8%AE%B0%E4%B8%8E%E4%B9%A0%E9%A2%98/%E4%B8%AA%E4%BA%BA%E8%B4%A1%E7%8C%AE/)**（12 项）
 
 ### 04-实验与代码（实验报告与代码）
 
