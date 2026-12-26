@@ -841,6 +841,17 @@ function mergeFullCatalog(full) {
   ALL_COURSES.forEach((c) => byId.set(c.id, c));
   ALL_FILES_FLAT = [];
 
+  // Put 00-培养方案与指南 documents at the front so searching "2026" surfaces 2026版电子信息类培养方案.pdf immediately!
+  (CATALOG.guide || []).forEach((g) => {
+    ALL_FILES_FLAT.push({
+      ...g,
+      courseId: "00-培养方案与指南",
+      courseName: "培养方案与指南",
+      semId: "00-培养方案与指南",
+      searchKey: `培养方案 指南 2026 2024 模板 推免 ${g.b || ""} ${g.n}`.toLowerCase(),
+    });
+  });
+
   full.semesters.forEach((sem) => {
     sem.courses.forEach((fc) => {
       const target = byId.get(fc.id);
@@ -874,17 +885,6 @@ function mergeFullCatalog(full) {
           searchKey: `${target.name} 教材 大包 ${f.n}`.toLowerCase(),
         });
       });
-    });
-  });
-
-  // Also index 00-培养方案与指南 documents into global search!
-  (CATALOG.guide || []).forEach((g) => {
-    ALL_FILES_FLAT.push({
-      ...g,
-      courseId: "00-培养方案与指南",
-      courseName: "培养方案与指南",
-      semId: "00-培养方案与指南",
-      searchKey: `培养方案 指南 2026 2024 模板 推免 ${g.b || ""} ${g.n}`.toLowerCase(),
     });
   });
 
@@ -952,7 +952,9 @@ function findCourseForRoute(cid) {
 function registerServiceWorker() {
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      navigator.serviceWorker.register("./sw.js").then((reg) => {
+        if (reg && reg.update) reg.update().catch(() => {});
+      }).catch(() => {});
     }, { once: true });
   }
 }

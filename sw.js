@@ -1,10 +1,11 @@
-// WHU · EIS Open Courseware Service Worker (v29)
-// - Stale-While-Revalidate for HTML shell (<20ms instant repeat opens in mainland China!)
-// - Cache-First for immutable versioned assets (CSS, JS, catalog, WebP, PDF.js, docx-preview)
+// WHU · EIS Open Courseware Service Worker (v32)
+// - Fast Network-First (1.2s timeout -> instant cache fallback) for index.html & contributors.json
+//   so phones ALWAYS show newly merged contributors & curriculum updates on the very first open!
+// - Cache-First (<5ms local disk) for immutable versioned assets (CSS, JS, catalog, WebP, PDF.js, docx-preview)
 // - Cache-First LRU (max 25 files, <=12MB each) for immutable pinned-SHA course files (PDF/DOCX/Images/MD)
 // - Passes HTTP Range (206), dl=1 downloads, probes, Office Online & Giscus straight through
 
-const SHELL_CACHE = "whu-eis-shell-v31";
+const SHELL_CACHE = "whu-eis-shell-v32";
 const FILES_CACHE = "whu-eis-files-v29";
 const MAX_CACHED_FILES = 25;
 const MAX_FILE_BYTES = 12 * 1024 * 1024;
@@ -26,14 +27,12 @@ self.addEventListener("activate", (event) => {
 });
 
 function isPinnedCourseFile(url) {
-  // Cloudflare Pages immutable /f/<sha>/... route
   if (
     (url.origin === self.location.origin || url.origin === "https://whu-eis-courseware.pages.dev") &&
     /^\/f\/[0-9a-f]{7,40}\//i.test(url.pathname)
   ) {
     return true;
   }
-  // Pinned jsDelivr CDN mirrors for this exact repo
   if (
     /^(cdn|fastly|gcore)\.jsdelivr\.net$/i.test(url.hostname) &&
     /^\/gh\/wensikai439\/whu-eis-open-source@[0-9a-f]{7,40}\//i.test(url.pathname)
@@ -65,37 +64,52 @@ async function trimFilesCache(cache) {
   } catch {}
 }
 
+function networkFirstWithTimeout(req, cacheName, cacheKey, timeoutMs = 1200) {
+  return caches.open(cacheName).then(async (cache) => {
+    const cached = await cache.match(cacheKey);
+    const netPromise = fetch(req, { cache: "no-cache" })
+      .then((res) => {
+        if (res && res.ok && res.status === 200) {
+          cache.put(cacheKey, res.clone()).catch(() => {});
+        }
+        return res;
+      })
+      .catch(() => null);
+
+    if (!cached) {
+      const res = await netPromise;
+      return res || new Response("Offline", { status: 503 });
+    }
+
+    const race = new Promise((resolve) => {
+      const timer = setTimeout(() => resolve(cached), timeoutMs);
+      netPromise.then((res) => {
+        clearTimeout(timer);
+        resolve(res && res.ok ? res : cached);
+      });
+    });
+    return race;
+  });
+}
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
-  if (req.headers.has("range")) return; // Never break PDF.js 206 byte-range streaming!
+  if (req.headers.has("range")) return;
 
   const url = new URL(req.url);
   if (url.protocol !== "http:" && url.protocol !== "https:") return;
   if (url.searchParams.get("dl") === "1" || url.searchParams.get("probe") === "1") return;
   if (url.pathname.endsWith("/sw.js")) return;
 
-  // 1. HTML navigation requests: Stale-While-Revalidate (bypass cache only when ?qa= is set)
+  // 1. HTML navigation: Fast Network-First (1.2s timeout -> instant cache fallback)
   if (
     req.mode === "navigate" ||
     (url.origin === self.location.origin && (url.pathname.endsWith("/") || url.pathname.endsWith("/index.html")))
   ) {
     if (url.searchParams.has("qa")) return;
     const shellKey = new URL("./index.html", self.registration.scope).href;
-    event.respondWith(
-      caches.open(SHELL_CACHE).then(async (cache) => {
-        const cached = await cache.match(shellKey);
-        const networkFetch = fetch(req)
-          .then((res) => {
-            if (res && res.ok && res.status === 200) {
-              cache.put(shellKey, res.clone()).catch(() => {});
-            }
-            return res;
-          })
-          .catch(() => cached);
-        return cached || networkFetch;
-      })
-    );
+    event.respondWith(networkFirstWithTimeout(req, SHELL_CACHE, shellKey, 1200));
     return;
   }
 
@@ -115,22 +129,9 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 3. Local contributors.json: Stale-While-Revalidate
+  // 3. Local contributors.json: Fast Network-First (1.2s timeout -> cache fallback)
   if (url.origin === self.location.origin && url.pathname.endsWith("/data/contributors.json")) {
-    event.respondWith(
-      caches.open(SHELL_CACHE).then(async (cache) => {
-        const cached = await cache.match(req);
-        const net = fetch(req)
-          .then((res) => {
-            if (res && res.ok && res.status === 200) {
-              cache.put(req, res.clone()).catch(() => {});
-            }
-            return res;
-          })
-          .catch(() => cached);
-        return cached || net;
-      })
-    );
+    event.respondWith(networkFirstWithTimeout(req, SHELL_CACHE, req.url, 1200));
     return;
   }
 
