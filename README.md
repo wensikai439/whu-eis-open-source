@@ -65,6 +65,12 @@
         <sub><b>relie-</b></sub>
       </a>
     </td>
+    <td align="center" width="120">
+      <a href="https://github.com/Hetu-108">
+        <img src="https://github.com/Hetu-108.png?size=120" width="60" height="60" alt="Hetu-108" /><br />
+        <sub><b>麻花</b></sub>
+      </a>
+    </td>
   </tr>
 </table>
 
@@ -173,6 +179,7 @@
       <td valign="top">
         <a href="./05-%E5%A4%A7%E4%B8%89%E4%B8%8A/%E6%95%B0%E5%AD%97%E4%BF%A1%E5%8F%B7%E5%A4%84%E7%90%86-DSP/">数字信号处理-DSP</a> ·
         <a href="./05-%E5%A4%A7%E4%B8%89%E4%B8%8A/%E9%80%9A%E4%BF%A1%E5%8E%9F%E7%90%86/">通信原理</a> ·
+        <a href="./05-%E5%A4%A7%E4%B8%89%E4%B8%8A/%E9%80%9A%E4%BF%A1%E5%8E%9F%E7%90%86%E5%AE%9E%E9%AA%8C/">通信原理实验</a> ·
         <a href="./05-%E5%A4%A7%E4%B8%89%E4%B8%8A/%E5%8D%95%E7%89%87%E6%9C%BA-%E5%BE%AE%E5%A4%84%E7%90%86%E5%99%A8/">单片机-微处理器</a> ·
         <a href="./05-%E5%A4%A7%E4%B8%89%E4%B8%8A/%E4%BF%A1%E6%81%AF%E8%AE%BA%E5%9F%BA%E7%A1%80/">信息论基础</a> ·
         <a href="./05-%E5%A4%A7%E4%B8%89%E4%B8%8A/%E8%87%AA%E5%8A%A8%E6%8E%A7%E5%88%B6%E5%8E%9F%E7%90%86/">自动控制原理</a> ·
