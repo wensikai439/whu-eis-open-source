@@ -5,9 +5,9 @@
 // - Cache-First LRU (max 25 files, <=12MB each) for immutable pinned-SHA course files (PDF/DOCX/Images/MD)
 // - Passes HTTP Range (206), dl=1 downloads, probes, Office Online & Giscus straight through
 
-const SHELL_CACHE = "whu-eis-shell-v35";
-const FILES_CACHE = "whu-eis-files-v29";
-const MAX_CACHED_FILES = 25;
+const SHELL_CACHE = "whu-eis-shell-v36";
+const FILES_CACHE = "whu-eis-files-v36";
+const MAX_CACHED_FILES = 35;
 const MAX_FILE_BYTES = 12 * 1024 * 1024;
 
 self.addEventListener("install", () => {

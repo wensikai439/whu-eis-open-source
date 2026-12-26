@@ -497,12 +497,13 @@ function getEdgeFileUrl(item) {
 }
 
 // Smart multi-CDN auto-racer for mainland China ISPs (CERNET / Telecom / Unicom / Mobile)
-const DEFAULT_CDN_ORDER = ["edge", "jsd", "fastly", "gcore"];
+const DEFAULT_CDN_ORDER = ["edge", "jsd", "fastly"];
 let CDN_ORDER = (() => {
   try {
     const saved = JSON.parse(sessionStorage.getItem("whu_eis_cdn_order") || "null");
     if (Array.isArray(saved) && saved.length) {
-      return [...new Set([...saved, ...DEFAULT_CDN_ORDER])];
+      const clean = saved.filter((n) => DEFAULT_CDN_ORDER.includes(n));
+      if (clean.length) return [...new Set([...clean, ...DEFAULT_CDN_ORDER])];
     }
   } catch {}
   return [...DEFAULT_CDN_ORDER];
@@ -514,10 +515,12 @@ function buildCdnUrl(node, item) {
   const ep = encodePath(item.p);
   if (node === "edge") return getEdgeFileUrl(item);
   // jsDelivr supports PDF/images/code up to 20 MB, but returns 403 for Office binaries (.docx/.pptx/.xlsx)
-  if ((item.s && item.s > 19.5) || ["doc", "ppt", "xls", "zip"].includes(item.k)) return null;
+  const lower = ((item && item.n) || "").toLowerCase();
+  if ((item.s && item.s > 19.5) || /\.(docx?|pptx?|xlsx?|zip|rar|7z)$/i.test(lower) || ["doc", "ppt", "xls", "zip"].includes(item.k)) {
+    if (!isHtmlItem(item)) return null;
+  }
   if (node === "jsd") return `https://cdn.jsdelivr.net/gh/${CATALOG.repo}@${ref}/${ep}`;
   if (node === "fastly") return `https://fastly.jsdelivr.net/gh/${CATALOG.repo}@${ref}/${ep}`;
-  if (node === "gcore") return `https://gcore.jsdelivr.net/gh/${CATALOG.repo}@${ref}/${ep}`;
   return null;
 }
 
@@ -637,10 +640,23 @@ async function ensureDocxPreview() {
   return window.docx;
 }
 
-// Smart hover/touchstart pre-warmer + in-memory PDF LRU cache (re-opening recent PDFs in <30ms!)
+// Smart hover/touchstart in-memory prefetch cache + PDF LRU cache
 const _prefetchedPaths = new Set();
-const _pdfDocCache = new Map(); // path -> { doc, baseWidth, baseHeight }
+const _fileBufCache = new Map(); // path -> Promise<ArrayBuffer|null>
+const FILE_BUF_CACHE_MAX = 12;
+const _pdfDocCache = new Map(); // path -> { doc, baseWidth, baseHeight, p1? }
 const PDF_CACHE_MAX = 3;
+let _officePreconnected = false;
+
+function preconnectOfficeOnce() {
+  if (_officePreconnected) return;
+  _officePreconnected = true;
+  const link = document.createElement("link");
+  link.rel = "preconnect";
+  link.href = "https://view.officeapps.live.com";
+  link.crossOrigin = "";
+  document.head.appendChild(link);
+}
 
 function cachePdfDoc(key, entry) {
   if (_pdfDocCache.has(key)) _pdfDocCache.delete(key);
@@ -655,21 +671,95 @@ function cachePdfDoc(key, entry) {
   }
 }
 
+async function fetchStreamWithProgress(url, onProgress) {
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+  const total = Number(resp.headers.get("content-length") || "0");
+  if (!onProgress || !resp.body || !total) {
+    const buf = await resp.arrayBuffer();
+    if (onProgress) onProgress(100);
+    return buf;
+  }
+  const reader = resp.body.getReader();
+  const chunks = [];
+  let loaded = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    loaded += value.byteLength;
+    onProgress(Math.min(96, Math.max(12, Math.round((loaded / total) * 100))));
+  }
+  const merged = new Uint8Array(loaded);
+  let offset = 0;
+  for (const ch of chunks) {
+    merged.set(ch, offset);
+    offset += ch.byteLength;
+  }
+  onProgress(100);
+  return merged.buffer;
+}
+
+function fetchBufferSmart(item, onProgress = null, preferEdgeFirst = false) {
+  const key = item && item.p;
+  if (key && _fileBufCache.has(key)) {
+    const existing = _fileBufCache.get(key);
+    _fileBufCache.delete(key);
+    _fileBufCache.set(key, existing);
+    if (onProgress) existing.then((b) => { if (b) onProgress(100); }).catch(() => {});
+    return existing;
+  }
+
+  const cands = preferEdgeFirst
+    ? [...new Set([getEdgeFileUrl(item), ...getPreviewCandidates(item)])]
+    : getPreviewCandidates(item);
+
+  const prom = (async () => {
+    for (const cand of cands) {
+      try {
+        const buf = await fetchStreamWithProgress(cand, onProgress);
+        if (buf && buf.byteLength > 0) return buf;
+      } catch {}
+    }
+    return null;
+  })();
+
+  if (key && (!item.s || item.s <= 4.5)) {
+    _fileBufCache.set(key, prom);
+    while (_fileBufCache.size > FILE_BUF_CACHE_MAX) {
+      const oldest = _fileBufCache.keys().next().value;
+      _fileBufCache.delete(oldest);
+    }
+    prom.then((res) => {
+      if (!res && _fileBufCache.get(key) === prom) _fileBufCache.delete(key);
+    });
+  }
+  return prom;
+}
+
 function prefetchPreview(item) {
   if (!item || !item.p || item.r || _prefetchedPaths.has(item.p)) return;
   _prefetchedPaths.add(item.p);
-  const fastUrl = getFastEdgeUrl(item);
-  if (item.k === "pdf") {
+  const lower = (item.n || "").toLowerCase();
+  if (isHtmlItem(item)) {
+    fetchBufferSmart(item, null, true).catch(() => {});
+  } else if (item.k === "pdf") {
     ensurePdfJs().catch(() => {});
-    fetch(fastUrl, { headers: { Range: "bytes=0-524287" }, priority: "low" }).catch(() => {});
-  } else if (item.k === "doc" && (item.n || "").toLowerCase().endsWith(".docx")) {
+    if (!item.s || item.s <= 3.5) {
+      fetchBufferSmart(item, null, false).catch(() => {});
+    } else {
+      fetch(getFastEdgeUrl(item), { headers: { Range: "bytes=0-1048575" }, priority: "low" }).catch(() => {});
+    }
+  } else if (item.k === "doc" && lower.endsWith(".docx")) {
     ensureDocxPreview().catch(() => {});
-    fetch(fastUrl, { priority: "low" }).catch(() => {});
+    fetchBufferSmart(item, null, true).catch(() => {});
   } else if (item.k === "ppt" || item.k === "doc" || item.k === "xls") {
-    fetch(fastUrl, { method: "HEAD", priority: "low" }).catch(() => {});
+    preconnectOfficeOnce();
   } else if (item.k === "img") {
     const img = new Image();
-    img.src = fastUrl;
+    img.src = getFastEdgeUrl(item);
+  } else if (item.k === "code" && (!item.s || item.s <= 1.5)) {
+    fetchBufferSmart(item, null, false).catch(() => {});
   }
 }
 
@@ -1796,6 +1886,22 @@ function bindPersonalNotesEvents(area, course, contribs) {
 
 function bindFileRowEvents(container, items) {
   const imagePeers = items.filter((x) => x && x.k === "img" && !x.r);
+
+  // Proactively warm viewer engines the moment a folder with PDF/DOCX/Office opens!
+  let hasDocx = false;
+  let hasPdf = false;
+  let hasOffice = false;
+  for (const it of items) {
+    if (!it || it.r) continue;
+    const low = (it.n || "").toLowerCase();
+    if (it.k === "doc" && low.endsWith(".docx")) hasDocx = true;
+    else if (it.k === "pdf") hasPdf = true;
+    else if (!isHtmlItem(it) && (it.k === "ppt" || it.k === "doc" || it.k === "xls")) hasOffice = true;
+  }
+  if (hasDocx) ensureDocxPreview().catch(() => {});
+  if (hasPdf) ensurePdfJs().catch(() => {});
+  if (hasOffice) preconnectOfficeOnce();
+
   container.querySelectorAll(".act-preview").forEach((btn) => {
     const it = items[Number(btn.dataset.idx)];
     if (!it) return;
@@ -1982,7 +2088,9 @@ function openQrLightbox(src = "./assets/qq-group-qr.jpg?v=33", title = `WHU-EIS 
   document.getElementById("viewerAltBtn").classList.add("hidden");
   document.getElementById("pdfThumbStrip").classList.add("hidden");
   document.getElementById("viewerDownloadBtn").href = src;
-  document.getElementById("viewerBody").innerHTML = `<img class="viewer-img" src="${escapeHtml(src)}" alt="${escapeHtml(title)}" />`;
+  const vb = document.getElementById("viewerBody");
+  vb.classList.remove("iframe-mode");
+  vb.innerHTML = `<img class="viewer-img" src="${escapeHtml(src)}" alt="${escapeHtml(title)}" />`;
   modal.classList.remove("hidden");
   document.body.style.overflow = "hidden";
 }
@@ -2511,6 +2619,15 @@ function renderMarkdownToHtml(md) {
   return out.join("\n");
 }
 
+function enhanceHtmlForPreview(rawHtml) {
+  // Guard clicks on author's local relative .pdf/.docx links so they never navigate the sandboxed iframe into a 404 blank page!
+  const guardScript = `<script>(function(){document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=(a.getAttribute('href')||'').trim();if(!h||h.charAt(0)==='#'||/^(https?:|mailto:|tel:|javascript:)/i.test(h))return;e.preventDefault();var t=document.getElementById('__eisLinkTip');if(!t){t=document.createElement('div');t.id='__eisLinkTip';t.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;background:#221C35;color:#fff;padding:10px 16px;border-radius:14px;font:700 13.5px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.28);max-width:90vw;text-align:center;';document.body.appendChild(t);}t.textContent='该参考链接指向本地文件（'+h.split('#')[0]+'），请在本课课件/笔记目录查看对应 PDF';t.style.display='block';clearTimeout(window.__eisTipT);window.__eisTipT=setTimeout(function(){t.style.display='none';},3200);},true);})();<\\/script>`;
+  if (/<\/body>/i.test(rawHtml)) {
+    return rawHtml.replace(/<\/body>/i, guardScript + "</body>");
+  }
+  return rawHtml + guardScript;
+}
+
 function renderOfficeEmbed(item, body, altBtn) {
   const edgeFileUrl = getEdgeFileUrl(item);
   const officeSrc = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(edgeFileUrl)}`;
@@ -2522,6 +2639,7 @@ function renderOfficeEmbed(item, body, altBtn) {
     altBtn.onclick = () => window.open(officeFullUrl, "_blank", "noopener");
   }
 
+  body.classList.add("iframe-mode");
   body.innerHTML = `
     <div class="office-stage">
       <div class="office-loading-overlay" id="officeLoadingMask">
@@ -2542,11 +2660,12 @@ function renderOfficeEmbed(item, body, altBtn) {
 }
 
 async function loadDocxNative(item, body, altBtn, loadToken) {
+  body.classList.remove("iframe-mode");
   body.innerHTML = `
     <div class="viewer-status">
       <h3>正在极速渲染 Word 文档…</h3>
       <p>本地引擎直出排版，无需等待第三方服务器</p>
-      <div class="pdf-progress-wrap"><div class="pdf-progress-bar" id="docxProgressBar" style="width:35%;"></div></div>
+      <div class="pdf-progress-wrap"><div class="pdf-progress-bar" id="docxProgressBar" style="width:24%;"></div></div>
     </div>`;
 
   if (altBtn) {
@@ -2558,25 +2677,25 @@ async function loadDocxNative(item, body, altBtn, loadToken) {
   try {
     const [docxLib, buf] = await Promise.all([
       ensureDocxPreview(),
-      (async () => {
-        for (const cand of getPreviewCandidates(item)) {
-          try {
-            const resp = await fetch(cand);
-            if (resp.ok) return await resp.arrayBuffer();
-          } catch {}
-        }
-        return null;
-      })(),
+      fetchBufferSmart(
+        item,
+        (pct) => {
+          if (loadToken !== pdfState.renderToken) return;
+          const bar = document.getElementById("docxProgressBar");
+          if (bar) bar.style.width = `${Math.min(86, Math.max(24, pct))}%`;
+        },
+        true
+      ),
     ]);
     if (loadToken !== pdfState.renderToken) return;
     if (!docxLib || !buf) throw new Error("fetch_or_lib_failed");
 
     const bar = document.getElementById("docxProgressBar");
-    if (bar) bar.style.width = "80%";
+    if (bar) bar.style.width = "92%";
 
     const stage = document.createElement("div");
     stage.className = "docx-stage";
-    await docxLib.renderAsync(buf, stage, null, {
+    await docxLib.renderAsync(buf.slice(0), stage, null, {
       className: "docx-page",
       inWrapper: true,
       ignoreWidth: false,
@@ -2677,46 +2796,49 @@ async function openViewer(item, imagePeers = null) {
     thumbStrip.innerHTML = "";
     thumbStrip.classList.add("hidden");
   }
+  body.classList.remove("iframe-mode");
   modal.classList.remove("hidden");
   document.body.style.overflow = "hidden";
 
   if (isHtml) {
-    body.innerHTML = `<div class="viewer-status"><h3>正在加载交互式网页笔记…</h3></div>`;
-    let htmlText = null;
-    const htmlCands = [...new Set([getEdgeFileUrl(item), getEdgeUrl(item, false), ...getPreviewCandidates(item)])];
-    for (const cand of htmlCands) {
-      try {
-        const resp = await fetch(cand);
-        if (resp.ok) {
-          htmlText = await resp.text();
-          break;
-        }
-      } catch {}
+    body.innerHTML = `
+      <div class="viewer-status">
+        <h3>正在极速加载交互式网页笔记…</h3>
+        <p>首次加载后将自动缓存在本机，二次打开瞬间直出</p>
+        <div class="pdf-progress-wrap"><div class="pdf-progress-bar" id="htmlProgressBar" style="width:20%;"></div></div>
+      </div>`;
+    const fullScreenHttpsUrl = `${getEdgeFileUrl(item)}?render=1`;
+    if (altBtn) {
+      altBtn.textContent = "新标签全屏";
+      altBtn.classList.remove("hidden");
+      altBtn.onclick = () => window.open(fullScreenHttpsUrl, "_blank", "noopener");
     }
+    const buf = await fetchBufferSmart(
+      item,
+      (pct) => {
+        if (openToken !== pdfState.renderToken) return;
+        const bar = document.getElementById("htmlProgressBar");
+        if (bar) bar.style.width = `${Math.min(95, Math.max(20, pct))}%`;
+      },
+      true
+    );
     if (openToken !== pdfState.renderToken) return;
-    if (htmlText !== null) {
-      if (window._activeHtmlBlobUrl) {
-        try { URL.revokeObjectURL(window._activeHtmlBlobUrl); } catch {}
-      }
-      const blob = new Blob([htmlText], { type: "text/html;charset=utf-8" });
-      window._activeHtmlBlobUrl = URL.createObjectURL(blob);
-      if (altBtn) {
-        altBtn.textContent = "新标签全屏";
-        altBtn.classList.remove("hidden");
-        altBtn.onclick = () => window.open(window._activeHtmlBlobUrl, "_blank", "noopener");
-      }
+    if (buf) {
+      const htmlText = new TextDecoder("utf-8").decode(buf);
+      const safeHtml = enhanceHtmlForPreview(htmlText);
       const iframe = document.createElement("iframe");
       iframe.className = "viewer-iframe";
-      iframe.setAttribute("sandbox", "allow-scripts");
+      iframe.setAttribute("sandbox", "allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox");
       iframe.title = item.n || "HTML 笔记预览";
-      iframe.srcdoc = htmlText;
+      iframe.srcdoc = safeHtml;
+      body.classList.add("iframe-mode");
       body.innerHTML = "";
       body.appendChild(iframe);
     } else {
       body.innerHTML = `
         <div class="viewer-status">
           <h3>在线预览加载受阻</h3>
-          <p>请直接下载原文件在浏览器中打开查看。</p>
+          <p>可以直接点击右上角「新标签全屏」或下载原文件查看。</p>
           <a class="primary-btn" href="${escapeHtml(dlUrl)}">直接下载原件</a>
         </div>`;
     }
@@ -2739,18 +2861,10 @@ async function openViewer(item, imagePeers = null) {
     }
   } else if (item.k === "code") {
     body.innerHTML = `<div class="viewer-status"><h3>正在加速加载内容…</h3></div>`;
-    let loadedText = null;
-    for (const cand of getPreviewCandidates(item)) {
-      try {
-        const resp = await fetch(cand);
-        if (resp.ok) {
-          loadedText = await resp.text();
-          break;
-        }
-      } catch {}
-    }
+    const buf = await fetchBufferSmart(item, null, false);
     if (openToken !== pdfState.renderToken) return;
-    if (loadedText !== null) {
+    if (buf !== null) {
+      const loadedText = new TextDecoder("utf-8").decode(buf);
       if ((item.n || "").toLowerCase().endsWith(".md")) {
         body.innerHTML = `<article class="md-viewer">${renderMarkdownToHtml(loadedText)}</article>`;
       } else {
@@ -2815,30 +2929,60 @@ async function loadPdfDocument(item) {
     return;
   }
 
-  const candidates = getPreviewCandidates(item);
   let loadedDoc = null;
-  for (const candUrl of candidates) {
-    if (loadToken !== pdfState.renderToken) return;
+
+  // Hybrid Fast Path: PDFs <= 3.5 MB (85%+ of exams/notes!) fetch in 1 single HTTP 200 stream
+  // instead of 4-6 sequential cross-border Range RTTs, AND get persisted offline in sw.js Cache Storage!
+  const useSingleShot = !item.s || item.s <= 3.5;
+  if (useSingleShot) {
     try {
-      const loadingTask = pdfjsLib.getDocument({
-        url: candUrl,
-        cMapUrl: "./vendor/pdfjs/cmaps/",
-        cMapPacked: true,
-        rangeChunkSize: 524288,
-        disableAutoFetch: true,
-        disableStream: false,
-      });
-      loadingTask.onProgress = (prog) => {
-        if (loadToken !== pdfState.renderToken) return;
-        const bar = document.getElementById("pdfProgressBar");
-        if (bar && prog && prog.total > 0) {
-          const pct = Math.min(96, Math.max(14, Math.round((prog.loaded / prog.total) * 100)));
-          bar.style.width = `${pct}%`;
-        }
-      };
-      loadedDoc = await loadingTask.promise;
-      break;
+      const buf = await fetchBufferSmart(
+        item,
+        (pct) => {
+          if (loadToken !== pdfState.renderToken) return;
+          const bar = document.getElementById("pdfProgressBar");
+          if (bar) bar.style.width = `${Math.min(92, Math.max(14, pct))}%`;
+        },
+        false
+      );
+      if (loadToken !== pdfState.renderToken) return;
+      if (buf && buf.byteLength > 0) {
+        const loadingTask = pdfjsLib.getDocument({
+          data: new Uint8Array(buf.slice(0)),
+          cMapUrl: "./vendor/pdfjs/cmaps/",
+          cMapPacked: true,
+        });
+        loadedDoc = await loadingTask.promise;
+      }
     } catch {}
+  }
+
+  // Range Streaming Path: for large PDFs (> 3.5 MB textbooks) or fallback, use 1 MB Range chunks!
+  if (!loadedDoc) {
+    const candidates = getPreviewCandidates(item);
+    for (const candUrl of candidates) {
+      if (loadToken !== pdfState.renderToken) return;
+      try {
+        const loadingTask = pdfjsLib.getDocument({
+          url: candUrl,
+          cMapUrl: "./vendor/pdfjs/cmaps/",
+          cMapPacked: true,
+          rangeChunkSize: 1048576,
+          disableAutoFetch: true,
+          disableStream: false,
+        });
+        loadingTask.onProgress = (prog) => {
+          if (loadToken !== pdfState.renderToken) return;
+          const bar = document.getElementById("pdfProgressBar");
+          if (bar && prog && prog.total > 0) {
+            const pct = Math.min(96, Math.max(14, Math.round((prog.loaded / prog.total) * 100)));
+            bar.style.width = `${pct}%`;
+          }
+        };
+        loadedDoc = await loadingTask.promise;
+        break;
+      } catch {}
+    }
   }
 
   if (loadToken !== pdfState.renderToken) return;
@@ -3224,6 +3368,7 @@ function closeViewer() {
   document.getElementById("viewerAltBtn").classList.add("hidden");
   document.getElementById("pdfThumbStrip").classList.add("hidden");
   document.getElementById("pdfThumbStrip").innerHTML = "";
+  document.getElementById("viewerBody").classList.remove("iframe-mode");
   document.getElementById("viewerBody").innerHTML = "";
   document.body.style.overflow = "";
 }

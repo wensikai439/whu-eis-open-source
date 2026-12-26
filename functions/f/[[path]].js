@@ -1,8 +1,8 @@
 // Cloudflare Pages Function: /f/<ref>/<repo-path>
 // Path-based immutable Edge CDN proxy for WHU-EIS course files:
-// - Clean file extension at URL end (.pdf/.pptx/.ppt/.docx/.doc/.xlsx) so Microsoft Office Online & PDF.js work at 100% compatibility
-// - Zero query string + 1-year immutable Edge & browser caching on pinned commit SHAs
-// - Full HTTP 206 Range streaming for instant PDF.js page-by-page loading
+// - Explicit Cloudflare POP Edge Cache (`caches.default`) for <15ms cache hits on pinned SHAs
+// - Supports `?render=1` for `.html`/`.htm` interactive study notes (sandboxed CSP fullscreen view on mobile/desktop!)
+// - Full HTTP 206 Range streaming for large PDFs
 // - Automatic fallback to jsDelivr if raw.githubusercontent.com hiccups
 
 const OWNER = "wensikai439";
@@ -36,7 +36,9 @@ const MIME_BY_EXT = {
   ".ipynb": "application/json; charset=utf-8",
   ".m": "text/plain; charset=utf-8",
   ".v": "text/plain; charset=utf-8",
+  ".ino": "text/plain; charset=utf-8",
   ".html": "text/plain; charset=utf-8",
+  ".htm": "text/plain; charset=utf-8",
   ".json": "application/json; charset=utf-8",
 };
 
@@ -102,11 +104,26 @@ export async function onRequest(context) {
 
   const cleanEncodedPath = decodedRest.split("/").map(encodeURIComponent).join("/");
   const fileName = decodedRest.split("/").pop() || "file";
-  const upstreamUrl = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${ref}/${cleanEncodedPath}`;
-
-  const upstreamHeaders = new Headers();
-  upstreamHeaders.set("User-Agent", "WHU-EIS-OpenCourseware-Edge/2.0");
+  const ext = getExt(fileName);
+  const renderHtml = url.searchParams.get("render") === "1" && (ext === ".html" || ext === ".htm");
   const rangeHeader = request.headers.get("Range");
+
+  // 1. Explicit Cloudflare POP Edge Cache (`caches.default`) for instant <15ms cache hits on full GETs!
+  const canUseEdgeCache = isPinnedSha && request.method === "GET" && !rangeHeader && !url.searchParams.has("probe");
+  const edgeCache = typeof caches !== "undefined" ? caches.default : null;
+  const cacheKeyUrl = new URL(url.origin + "/f/" + ref + "/" + cleanEncodedPath + (renderHtml ? "?render=1" : ""));
+  const cacheKey = new Request(cacheKeyUrl.toString(), { method: "GET" });
+
+  if (canUseEdgeCache && edgeCache) {
+    try {
+      const hit = await edgeCache.match(cacheKey);
+      if (hit) return hit;
+    } catch {}
+  }
+
+  const upstreamUrl = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${ref}/${cleanEncodedPath}`;
+  const upstreamHeaders = new Headers();
+  upstreamHeaders.set("User-Agent", "WHU-EIS-OpenCourseware-Edge/3.0");
   if (rangeHeader) {
     upstreamHeaders.set("Range", rangeHeader);
   }
@@ -151,8 +168,9 @@ export async function onRequest(context) {
   }
 
   const outHeaders = new Headers(corsHeaders());
-  const ext = getExt(fileName);
-  const detectedMime = MIME_BY_EXT[ext] || upstreamRes.headers.get("Content-Type") || "application/octet-stream";
+  const detectedMime = renderHtml
+    ? "text/html; charset=utf-8"
+    : (MIME_BY_EXT[ext] || upstreamRes.headers.get("Content-Type") || "application/octet-stream");
 
   outHeaders.set("Content-Type", detectedMime);
   outHeaders.set("Accept-Ranges", upstreamRes.headers.get("Accept-Ranges") || "bytes");
@@ -161,17 +179,35 @@ export async function onRequest(context) {
     isPinnedSha ? "public, max-age=31536000, s-maxage=31536000, immutable" : "public, max-age=3600, s-maxage=3600"
   );
 
+  if (renderHtml) {
+    // Isolate standalone rendered HTML notes from parent origin cookies/storage while allowing interactive scripts & forms
+    outHeaders.set(
+      "Content-Security-Policy",
+      "sandbox allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox"
+    );
+  }
+
   for (const h of ["Content-Length", "Content-Range", "ETag", "Last-Modified"]) {
     const val = upstreamRes.headers.get(h);
     if (val) outHeaders.set(h, val);
   }
 
-  const asciiFallback = sanitizeAsciiFallback(fileName);
-  const utf8Encoded = encodeURIComponent(fileName).replace(/['()]/g, escape).replace(/\*/g, "%2A");
-  outHeaders.set("Content-Disposition", `inline; filename="${asciiFallback}"; filename*=UTF-8''${utf8Encoded}`);
+  if (!renderHtml) {
+    const asciiFallback = sanitizeAsciiFallback(fileName);
+    const utf8Encoded = encodeURIComponent(fileName).replace(/['()]/g, escape).replace(/\*/g, "%2A");
+    outHeaders.set("Content-Disposition", `inline; filename="${asciiFallback}"; filename*=UTF-8''${utf8Encoded}`);
+  }
 
-  return new Response(request.method === "HEAD" ? null : upstreamRes.body, {
+  const response = new Response(request.method === "HEAD" ? null : upstreamRes.body, {
     status: upstreamRes.status,
     headers: outHeaders,
   });
+
+  if (canUseEdgeCache && edgeCache && response.status === 200) {
+    try {
+      context.waitUntil(edgeCache.put(cacheKey, response.clone()));
+    } catch {}
+  }
+
+  return response;
 }
