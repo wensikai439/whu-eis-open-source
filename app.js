@@ -339,6 +339,34 @@ const COMPETITION_GROUPS = [
   },
 ];
 
+const COMP_ALIASES = {
+  nuedc: "电赛 全国电赛 电子设计 nuedc",
+  cisc: "互联网+ 互加 创新大赛",
+  "tiaozhanbei-acad-main": "挑战杯 大挑",
+  "tiaozhanbei-biz-main": "挑战杯 小挑 创青春",
+  cumcm: "数模 国赛 数学建模 cumcm",
+  "nuedc-embedded": "电赛 嵌入式 邀请赛",
+  "nuedc-analog": "电赛 模电 模拟电子 邀请赛",
+  "nuedc-frontier": "电赛 信息科技 邀请赛",
+  optdesign: "光电赛 光电设计",
+  ciciec: "集创赛 集成电路 ic",
+  socchina: "嵌赛 嵌入式芯片",
+  "ict-comp": "ict 信息通信 大唐杯",
+  "tiaozhanbei-acad-sub": "挑战杯 分赛道 大挑",
+  "tiaozhanbei-biz-sub": "挑战杯 分赛道 小挑",
+  smartcar: "智能车 车赛",
+  jsjds: "计设 计算机设计",
+  "icpc-ccpc": "acm icpc ccpc 程序设计 算法",
+  ciscn: "信安赛 信息安全 ciscn",
+  gongxun: "工训赛 工程训练",
+  robocon: "机器人 robocon",
+  robocup: "机器人 robocup",
+  "mcm-icm": "美赛 数模 数学建模 mcm icm",
+  fltrp: "外研社 英语",
+  "hubei-nuedc": "电赛 省电赛 湖北电赛",
+  "whu-recognized-other": "数竞 数学竞赛 neccs 大英赛",
+};
+
 const ALL_COMPETITIONS = COMPETITION_GROUPS.flatMap((g) =>
   g.items.map((it) => ({
     ...it,
@@ -349,7 +377,7 @@ const ALL_COMPETITIONS = COMPETITION_GROUPS.flatMap((g) =>
     national: g.national,
     provincial: g.provincial,
     rule: g.rule,
-    searchKey: `${it.name} ${g.tier} ${g.code} 竞赛 保研 推免 ${it.host ? "学院承办" : ""}`.toLowerCase(),
+    searchKey: `${it.name} ${COMP_ALIASES[it.id] || ""} ${g.tier} ${g.code} 竞赛 保研 推免 ${it.host ? "学院承办" : ""}`.toLowerCase(),
   }))
 );
 
@@ -2415,8 +2443,28 @@ function handleGlobalSearch(q) {
     return out;
   })();
 
+  const COURSE_ALIAS_MAP = {
+    "通原": "通信原理",
+    "信系": "信号与系统",
+    "高数": "高数 高等数学",
+    "大物": "大物 大学物理",
+    "模电": "模电 电子线路",
+    "数电": "数电 数字系统",
+    "微机": "微机 微机原理",
+    "自控": "自控 自动控制",
+    "电磁场": "电磁场 电磁场理论",
+    "数理": "数理 数学物理方法",
+  };
+  const courseAliasStr = (name) => {
+    let extra = "";
+    for (const [shortK, fullV] of Object.entries(COURSE_ALIAS_MAP)) {
+      if (fullV.split(" ").some((w) => name.includes(w))) extra += " " + shortK;
+    }
+    return extra;
+  };
+
   const matchedCourses = searchCoursePool.filter((c) =>
-    matchAll(`${c.name} ${c.cat} ${c.semLabel}`.toLowerCase())
+    matchAll(`${c.name} ${courseAliasStr(c.name)} ${c.cat} ${c.semLabel}`.toLowerCase())
   ).slice(0, 8);
 
   const matchedComps = ALL_COMPETITIONS.filter((cp) => matchAll(cp.searchKey)).slice(0, 6);
@@ -2620,10 +2668,29 @@ function renderMarkdownToHtml(md) {
 }
 
 function enhanceHtmlForPreview(rawHtml) {
-  // Guard clicks on author's local relative .pdf/.docx links so they never navigate the sandboxed iframe into a 404 blank page!
-  const guardScript = `<script>(function(){document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=(a.getAttribute('href')||'').trim();if(!h||h.charAt(0)==='#'||/^(https?:|mailto:|tel:|javascript:)/i.test(h))return;e.preventDefault();var t=document.getElementById('__eisLinkTip');if(!t){t=document.createElement('div');t.id='__eisLinkTip';t.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;background:#221C35;color:#fff;padding:10px 16px;border-radius:14px;font:700 13.5px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.28);max-width:90vw;text-align:center;';document.body.appendChild(t);}t.textContent='该参考链接指向本地文件（'+h.split('#')[0]+'），请在本课课件/笔记目录查看对应 PDF';t.style.display='block';clearTimeout(window.__eisTipT);window.__eisTipT=setTimeout(function(){t.style.display='none';},3200);},true);})();<\\/script>`;
-  if (/<\/body>/i.test(rawHtml)) {
-    return rawHtml.replace(/<\/body>/i, guardScript + "</body>");
+  // Guard clicks on author's local relative .pdf/.docx links so they never open broken SPA tabs or 404!
+  const endScript = "</scr" + "ipt>";
+  const guardScript =
+    `<script>(function(){` +
+    `function isLocalDocHref(h){h=(h||'').trim();return !!h&&h.charAt(0)!=='#'&&!/^(https?:|mailto:|tel:|javascript:|data:|blob:)/i.test(h);}` +
+    `function neutralize(){document.querySelectorAll('a[href]').forEach(function(a){if(isLocalDocHref(a.getAttribute('href'))){a.removeAttribute('target');}});}` +
+    `if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',neutralize);}else{neutralize();}` +
+    `document.addEventListener('click',function(e){` +
+    `var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;` +
+    `var h=(a.getAttribute('href')||'').trim();if(!isLocalDocHref(h))return;` +
+    `e.preventDefault();e.stopPropagation();` +
+    `var t=document.getElementById('__eisLinkTip');` +
+    `if(!t){t=document.createElement('div');t.id='__eisLinkTip';` +
+    `t.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;background:#221C35;color:#fff;padding:10px 16px;border-radius:14px;font:700 13.5px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.28);max-width:90vw;text-align:center;';` +
+    `document.body.appendChild(t);}` +
+    `t.textContent='该参考链接指向作者本地文件（'+h.split('#')[0]+'），请在本课课件/笔记目录查看对应资料';` +
+    `t.style.display='block';clearTimeout(window.__eisTipT);` +
+    `window.__eisTipT=setTimeout(function(){t.style.display='none';},3500);` +
+    `},true);})();${endScript}`;
+
+  const lastBody = rawHtml.toLowerCase().lastIndexOf("</body>");
+  if (lastBody !== -1) {
+    return rawHtml.slice(0, lastBody) + guardScript + rawHtml.slice(lastBody);
   }
   return rawHtml + guardScript;
 }
@@ -2693,14 +2760,15 @@ async function loadDocxNative(item, body, altBtn, loadToken) {
     const bar = document.getElementById("docxProgressBar");
     if (bar) bar.style.width = "92%";
 
+    const isMobile = window.innerWidth <= 960;
     const stage = document.createElement("div");
     stage.className = "docx-stage";
     await docxLib.renderAsync(buf.slice(0), stage, null, {
       className: "docx-page",
       inWrapper: true,
-      ignoreWidth: false,
-      ignoreHeight: false,
-      breakPages: true,
+      ignoreWidth: isMobile,
+      ignoreHeight: isMobile,
+      breakPages: !isMobile,
       useBase64URL: true,
     });
     if (loadToken !== pdfState.renderToken) return;
@@ -2891,7 +2959,7 @@ async function loadPdfDocument(item) {
     pdfState.doc = cached.doc;
     pdfState.baseWidth = cached.baseWidth;
     pdfState.baseHeight = cached.baseHeight;
-    const pad = window.innerWidth <= 960 ? 16 : 48;
+    const pad = window.innerWidth <= 960 ? 32 : 56;
     const availW = Math.max(260, Math.min(body.clientWidth || window.innerWidth, window.innerWidth) - pad);
     const maxDefault = window.innerWidth <= 960 ? 1.4 : 1.35;
     pdfState.scale = +Math.min(maxDefault, Math.max(0.45, availW / cached.baseWidth)).toFixed(2);
@@ -2996,7 +3064,7 @@ async function loadPdfDocument(item) {
     pdfState.baseHeight = baseVp.height;
     cachePdfDoc(item.p, { doc: loadedDoc, baseWidth: baseVp.width, baseHeight: baseVp.height });
 
-    const pad = window.innerWidth <= 960 ? 16 : 48;
+    const pad = window.innerWidth <= 960 ? 32 : 56;
     const availW = Math.max(260, Math.min(body.clientWidth || window.innerWidth, window.innerWidth) - pad);
     const maxDefault = window.innerWidth <= 960 ? 1.4 : 1.35;
     const fitScale = Math.min(maxDefault, Math.max(0.45, availW / baseVp.width));

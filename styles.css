@@ -1655,6 +1655,9 @@ button:active:not(:disabled),
   padding: 5px 12px;
   font-size: 13px;
   font-weight: 800;
+  line-height: 1.38;
+  text-align: left;
+  text-wrap: balance;
   cursor: pointer;
   transition: transform 0.18s var(--spring), box-shadow 0.16s;
 }
@@ -2661,6 +2664,9 @@ button:active:not(:disabled),
     flex-wrap: wrap;
     gap: 8px;
   }
+  .file-title {
+    flex: 1 0 100%;
+  }
   .file-actions {
     width: 100%;
     justify-content: flex-end;
@@ -2737,15 +2743,35 @@ button:active:not(:disabled),
   .docx-stage {
     border-radius: 12px;
     padding: 2px;
+    overflow-x: hidden;
   }
   .docx-stage .docx-wrapper {
     padding: 8px 4px !important;
-  }
-  .docx-stage section.docx-page {
     width: 100% !important;
+    min-width: 0 !important;
+  }
+  .docx-stage .docx-wrapper > section,
+  .docx-stage section.docx-page,
+  .docx-stage article {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
     min-height: auto !important;
-    padding: 18px 14px !important;
-    margin-bottom: 12px !important;
+    padding: 14px 12px !important;
+    margin: 0 0 12px !important;
+    box-sizing: border-box !important;
+  }
+  .docx-stage img,
+  .docx-stage svg {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+  .docx-stage p,
+  .docx-stage li,
+  .docx-stage span,
+  .docx-stage td {
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
   .docx-stage table {
     max-width: 100% !important;
